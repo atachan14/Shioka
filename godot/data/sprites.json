@@ -682,5 +682,77 @@
   ],
   "ppu": 840.0,
   "source": "Shioka/調整Data/Fighter/Awari/Move/Jump/Sprites/JumpDescent.png"
+ },
+ "res://assets/awari/Skill/5HP/Sprite/01-lift.png": {
+  "size": [
+   1154,
+   1110
+  ],
+  "pivot": [
+   0.19991171,
+   0.01398096
+  ],
+  "ppu": 600.0,
+  "source": "Generated (Codex) from the StrongP and wind-up keyposes"
+ },
+ "res://assets/awari/Skill/5HP/Sprite/02-gather.png": {
+  "size": [
+   1154,
+   1110
+  ],
+  "pivot": [
+   0.19991171,
+   0.01398096
+  ],
+  "ppu": 600.0,
+  "source": "Generated (Codex) from the StrongP and wind-up keyposes"
+ },
+ "res://assets/awari/Skill/5HP/Sprite/03-windup.png": {
+  "size": [
+   1154,
+   1110
+  ],
+  "pivot": [
+   0.19991171,
+   0.01398096
+  ],
+  "ppu": 600.0,
+  "source": "Generated (Codex) from the StrongP and wind-up keyposes"
+ },
+ "res://assets/awari/Skill/5HP/Sprite/04-push-a.png": {
+  "size": [
+   1154,
+   1110
+  ],
+  "pivot": [
+   0.19991171,
+   0.01398096
+  ],
+  "ppu": 600.0,
+  "source": "Generated (Codex) from the StrongP and wind-up keyposes"
+ },
+ "res://assets/awari/Skill/5HP/Sprite/05-push-b.png": {
+  "size": [
+   1154,
+   1110
+  ],
+  "pivot": [
+   0.19991171,
+   0.01398096
+  ],
+  "ppu": 600.0,
+  "source": "Generated (Codex) from the StrongP and wind-up keyposes"
+ },
+ "res://assets/awari/Skill/5HP/Sprite/06-strike.png": {
+  "size": [
+   1154,
+   1110
+  ],
+  "pivot": [
+   0.19991171,
+   0.01398096
+  ],
+  "ppu": 600.0,
+  "source": "Generated (Codex) from the StrongP and wind-up keyposes"
  }
 }

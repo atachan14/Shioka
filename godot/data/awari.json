@@ -1160,7 +1160,44 @@
     ]
    ],
    "spatial_profile": null,
-   "sprites": []
+   "sprites": [
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/01-lift.png",
+     "hold": 3
+    },
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/02-gather.png",
+     "hold": 3
+    },
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/03-windup.png",
+     "hold": 4
+    },
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/04-push-a.png",
+     "hold": 2
+    },
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/05-push-b.png",
+     "hold": 1
+    },
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/06-strike.png",
+     "hold": 18
+    },
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/05-push-b.png",
+     "hold": 3
+    },
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/04-push-a.png",
+     "hold": 3
+    },
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/01-lift.png",
+     "hold": 3
+    }
+   ]
   },
   {
    "role": "move:3",
