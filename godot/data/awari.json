@@ -1171,15 +1171,7 @@
     },
     {
      "sprite": "res://assets/awari/Skill/5HP/Sprite/03-windup.png",
-     "hold": 6
-    },
-    {
-     "sprite": "res://assets/awari/Skill/5HP/Sprite/04-push-a.png",
-     "hold": 2
-    },
-    {
-     "sprite": "res://assets/awari/Skill/5HP/Sprite/05-push-b.png",
-     "hold": 1
+     "hold": 9
     },
     {
      "sprite": "res://assets/awari/Skill/5HP/Sprite/06-strike.png",
