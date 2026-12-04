@@ -3,7 +3,10 @@ class_name MannequinMotions
 ## Positions are meters in character space (+X forward, +Y up, +Z right = near side).
 ## Body and hand rotations are Vector3(pitch, yaw, roll) in degrees:
 ##   pitch + = lean / point forward, yaw + = turn toward the camera.
-## hand = wrist, foot = ankle (0.16 above the floor when standing), elbow = bend direction.
+## hand = wrist, foot = ankle (0.16 above the floor when standing), elbow = bend direction,
+## knee = yaw the knee points to (follows toe.y unless given), spin = turns the whole body,
+## grip = 1 for a fist.
+## Poses were measured from the 2D sprites laid over a meter grid.
 
 const BASE := {
 	"hip": Vector3(-.02, .872, 0), "spine": 1.0,
@@ -12,12 +15,15 @@ const BASE := {
 	"elbowR": Vector3(-1, .1, .6), "elbowL": Vector3(-1, .1, -.6),
 	"palmR": Vector3(190, 20, 0), "palmL": Vector3(190, 20, 0),
 	"footR": Vector3(-.1, .16, .1), "footL": Vector3(.06, .16, -.08),
-	"toeR": Vector3(0, 24, 0), "toeL": Vector3(0, 24, 0),
+	"toeR": Vector3(0, 24, 0), "toeL": Vector3(0, 24, 0), "kneeR": 24.0, "kneeL": 24.0, "gripR": 0.0, "gripL": 0.0, "spin": 0.0,
 }
 
 static func pose(changes: Dictionary, base := BASE) -> Dictionary:
 	var p := base.duplicate()
 	p.merge(changes, true)
+	for side in ["R", "L"]:
+		if changes.has("toe" + side) and not changes.has("knee" + side):
+			p["knee" + side] = float(changes["toe" + side].y)
 	return p
 
 static func blend(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
@@ -27,46 +33,48 @@ static func blend(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 	return out
 
 # ---------------------------------------------------------------- 5HP (two-handed push)
+# The left foot is the axis: it never leaves its idle position. The right foot steps from
+# behind it to the front.
 static func _5hp_gather() -> Dictionary:
 	return pose({
-		"hip": Vector3(-.03, .81, 0), "pelvis": Vector3(14, 16, 0), "waist": Vector3(16, 16, 0), "chest": Vector3(24, 18, 0), "head": Vector3(6, 12, 0),
-		"handR": Vector3(.06, .93, .2), "handL": Vector3(.2, .93, -.14), "elbowR": Vector3(-1, .3, .3), "elbowL": Vector3(-1, .3, -.3),
+		"hip": Vector3(.02, .835, 0), "pelvis": Vector3(14, 20, 0), "waist": Vector3(16, 18, 0), "chest": Vector3(24, 18, 0), "head": Vector3(6, 12, 0),
+		"handR": Vector3(.13, .95, .2), "handL": Vector3(.27, .95, -.14), "elbowR": Vector3(-1, .3, .3), "elbowL": Vector3(-1, .3, -.3),
 		"palmR": Vector3(20, 10, 0), "palmL": Vector3(20, 10, 0),
-		"footR": Vector3(.14, .24, .1), "footL": Vector3(-.1, .16, -.08), "toeR": Vector3(12, 8, 0), "toeL": Vector3(0, 10, 0)})
+		"footR": Vector3(.1, .25, .1), "toeR": Vector3(14, 12, 0)})
 
 static func _5hp_windup() -> Dictionary:
 	return pose({
-		"hip": Vector3(-.07, .81, 0), "pelvis": Vector3(34, 8, 0), "waist": Vector3(40, 10, 0), "chest": Vector3(50, 14, 0), "head": Vector3(14, 8, 0),
-		"handR": Vector3(.25, .88, .24), "handL": Vector3(.38, .9, -.12), "elbowR": Vector3(-1, .5, .25), "elbowL": Vector3(-1, .5, -.25),
+		"hip": Vector3(.0, .815, 0), "pelvis": Vector3(34, 10, 0), "waist": Vector3(40, 10, 0), "chest": Vector3(50, 14, 0), "head": Vector3(14, 8, 0),
+		"handR": Vector3(.34, .9, .24), "handL": Vector3(.47, .92, -.12), "elbowR": Vector3(-1, .5, .25), "elbowL": Vector3(-1, .5, -.25),
 		"palmR": Vector3(16, 6, 0), "palmL": Vector3(16, 6, 0),
-		"footR": Vector3(.29, .27, .1), "footL": Vector3(-.12, .16, -.08), "toeR": Vector3(-4, 4, 0), "toeL": Vector3(0, 6, 0)})
+		"footR": Vector3(.34, .28, .1), "toeR": Vector3(-4, 4, 0)})
 
 ## The wind-up keeps sinking while it is held, so the body never freezes.
 static func _5hp_windup_deep() -> Dictionary:
 	return pose({
-		"hip": Vector3(-.13, .785, 0), "chest": Vector3(54, 18, 0), "head": Vector3(8, 8, 0),
-		"handR": Vector3(.15, .88, .24), "handL": Vector3(.29, .89, -.12),
-		"footR": Vector3(.27, .3, .1), "toeR": Vector3(-12, 4, 0)}, _5hp_windup())
+		"hip": Vector3(-.05, .795, 0), "chest": Vector3(54, 18, 0), "head": Vector3(8, 8, 0),
+		"handR": Vector3(.23, .89, .24), "handL": Vector3(.37, .9, -.12),
+		"footR": Vector3(.33, .32, .1), "toeR": Vector3(-14, 4, 0)}, _5hp_windup())
 
 static func _5hp_strike() -> Dictionary:
 	return pose({
-		"hip": Vector3(-.06, .862, 0), "spine": 1.12, "pelvis": Vector3(66, 4, 0), "waist": Vector3(84, 4, 0), "chest": Vector3(86, 6, 0), "head": Vector3(52, 8, 0),
-		"handR": Vector3(1.0, .97, .13), "handL": Vector3(.97, .94, -.13), "elbowR": Vector3(0, -.4, 1), "elbowL": Vector3(0, -.4, -1),
+		"hip": Vector3(.12, .842, 0), "spine": 1.12, "pelvis": Vector3(66, 4, 0), "waist": Vector3(84, 4, 0), "chest": Vector3(86, 6, 0), "head": Vector3(52, 8, 0),
+		"handR": Vector3(1.12, .97, .13), "handL": Vector3(1.09, .94, -.13), "elbowR": Vector3(0, -.4, 1), "elbowL": Vector3(0, -.4, -1),
 		"palmR": Vector3(12, 0, 0), "palmL": Vector3(12, 0, 0),
-		"footR": Vector3(.24, .16, .1), "footL": Vector3(-.12, .16, -.08), "toeR": Vector3(0, 4, 0), "toeL": Vector3(0, 6, 0)})
+		"footR": Vector3(.42, .16, .1), "toeR": Vector3(0, 4, 0)})
 
 ## First active frame: longer than the strike itself (the limbs stretch).
 static func _5hp_impact() -> Dictionary:
 	return pose({
-		"hip": Vector3(0, .82, 0), "spine": 1.2, "handR": Vector3(1.12, .96, .13), "handL": Vector3(1.09, .93, -.13),
+		"hip": Vector3(.2, .81, 0), "spine": 1.2, "handR": Vector3(1.24, .96, .13), "handL": Vector3(1.21, .93, -.13),
 		"palmR": Vector3(-4, 0, 0), "palmL": Vector3(-4, 0, 0)}, _5hp_strike())
 
 static func _5hp_return() -> Dictionary:
 	return pose({
-		"hip": Vector3(-.04, .83, 0), "pelvis": Vector3(20, 16, 0), "waist": Vector3(24, 16, 0), "chest": Vector3(30, 18, 0), "head": Vector3(8, 14, 0),
-		"handR": Vector3(.3, .96, .2), "handL": Vector3(.4, .96, -.14), "elbowR": Vector3(-.4, -.6, .6), "elbowL": Vector3(-.4, -.6, -.6),
+		"hip": Vector3(.04, .845, 0), "pelvis": Vector3(20, 18, 0), "waist": Vector3(24, 16, 0), "chest": Vector3(30, 18, 0), "head": Vector3(8, 14, 0),
+		"handR": Vector3(.38, .97, .2), "handL": Vector3(.48, .97, -.14), "elbowR": Vector3(-.4, -.6, .6), "elbowL": Vector3(-.4, -.6, -.6),
 		"palmR": Vector3(40, 10, 0), "palmL": Vector3(40, 10, 0),
-		"footR": Vector3(.1, .2, .1), "footL": Vector3(-.08, .16, -.08), "toeR": Vector3(14, 14, 0), "toeL": Vector3(0, 14, 0)})
+		"footR": Vector3(.14, .22, .1), "toeR": Vector3(12, 14, 0)})
 
 ## Keys: [frame, pose, curve into this key]. Frames are the move's own frames (strike = 13).
 static func keys_5hp() -> Array:
@@ -77,7 +85,7 @@ static func keys_5hp() -> Array:
 		[12.0, _5hp_windup_deep(), "linear"],
 		[13.0, _5hp_impact(), "step"],
 		[17.0, _5hp_strike(), "out"],
-		[25.0, pose({"hip": Vector3(-.07, .855, 0), "chest": Vector3(83, 6, 0)}, _5hp_strike()), "linear"],
+		[25.0, pose({"hip": Vector3(.11, .84, 0), "chest": Vector3(83, 6, 0)}, _5hp_strike()), "linear"],
 		[33.0, _5hp_return(), "smooth"],
 		[40.0, BASE, "smooth"],
 	]
@@ -105,18 +113,20 @@ static func attack(command: int, frame: float) -> Dictionary:
 		_cache[command] = keys_5hp()
 	return sample(_cache[command], frame)
 
-# ---------------------------------------------------------------- basic actions
+# ---------------------------------------------------------------- standing, walking, dashing
 static func idle(time: float) -> Dictionary:
 	var b := sin(time * TAU / 2.4)
 	return pose({"hip": BASE.hip + Vector3(0, -.006 + .006 * b, 0), "chest": BASE.chest + Vector3(1.5 * b, 0, 0),
 		"handR": BASE.handR + Vector3(0, .008 * b, 0), "handL": BASE.handL + Vector3(0, .008 * b, 0)})
 
-## phase: 0..1 over two steps. stride in meters, lift of the swinging foot, lean in degrees.
-static func walk(phase: float, stride: float, lift: float, lean: float) -> Dictionary:
-	var p := pose({"pelvis": Vector3(lean * .5, 16, 0), "waist": Vector3(lean * .8, 14, 0), "chest": Vector3(lean, 14, 0), "head": Vector3(lean * .3, 12, 0)})
+## phase: 0..1 over two steps. stride and lift in meters. yaw = how far the body faces the camera.
+static func walk(phase: float, stride: float, lift: float, lean: float, yaw: float) -> Dictionary:
+	var p := pose({"pelvis": Vector3(lean * .5, yaw, 0), "waist": Vector3(lean * .8, yaw, 0), "chest": Vector3(lean, yaw, 0), "head": Vector3(2, minf(yaw, 35), 0)})
+	var front := turned(Vector3(1, 0, 0), yaw)
+	var right := turned(Vector3(0, 0, 1), yaw)
 	for side in ["R", "L"]:
+		var sign_ := 1.0 if side == "R" else -1.0
 		var ph := fposmod(phase + (0.0 if side == "R" else 0.5), 1.0)
-		var z := .09 if side == "R" else -.09
 		var x := 0.0
 		var y := 0.0
 		if ph < 0.5:
@@ -125,51 +135,125 @@ static func walk(phase: float, stride: float, lift: float, lean: float) -> Dicti
 			var t := (ph - 0.5) * 2.0
 			x = lerpf(-stride * .5, stride * .5, t * t * (3.0 - 2.0 * t))
 			y = sin(t * PI) * lift
-		p["foot" + side] = Vector3(x - .02, .16 + y, z)
-		p["toe" + side] = Vector3(y * 180.0, 8, 0)
-		var swing := -cos((ph - 0.0) * TAU) * minf(stride, .5) * .35
-		p["hand" + side] = Vector3(.02 + swing, .93 + absf(swing) * .25, z * 2.4)
-		p["elbow" + side] = Vector3(-1, 0, z * 4.0)
-		p["palm" + side] = Vector3(150 - swing * 200.0, 0, 0)
-	p.hip = Vector3(0, .815 + .012 * cos(phase * TAU * 2.0 + PI), 0)
+		p["foot" + side] = Vector3(x - .02, .16 + y, sign_ * .07)
+		p["toe" + side] = Vector3(y * 260.0 if ph < 0.8 else y * 40.0, yaw * .6, 0)
+		p["knee" + side] = yaw * .6
+		var swing := -cos(ph * TAU) * stride * .45
+		p["hand" + side] = Vector3(.0, .84, 0) + right * sign_ * .24 + front * .04 + Vector3(swing, absf(swing) * .2, 0)
+		p["elbow" + side] = -front + right * sign_ * .4
+		p["palm" + side] = Vector3(172 - swing * 140.0, yaw + 60.0 * sign_, 0)
+	p.hip = Vector3(0, .845 + .012 * cos(phase * TAU * 2.0 + PI), 0)
 	return p
 
+static func turned(v: Vector3, yaw: float) -> Vector3:
+	return Mannequin.turn(0, yaw) * v
+
+## A long, low glide on the left foot with the right leg trailing (one held pose in 2D).
+static func dash(time: float) -> Dictionary:
+	var w := sin(time * TAU * 3.0)
+	return pose({
+		"hip": Vector3(-.15, .47 + .008 * w, 0), "pelvis": Vector3(56, 18, 0), "waist": Vector3(70, 18, 0), "chest": Vector3(80 + 1.5 * w, 16, 0), "head": Vector3(56, 14, 0),
+		"handR": Vector3(-.2, .7 + .015 * w, .26), "handL": Vector3(.58, .42 - .01 * w, -.18), "elbowR": Vector3(0, 1, .4), "elbowL": Vector3(0, -1, -.3),
+		"palmR": Vector3(-80, 0, 0), "palmL": Vector3(100, 0, 0),
+		"footR": Vector3(-.74, .39 + .012 * w, .06), "toeR": Vector3(100, 4, 0), "kneeR": 0.0,
+		"footL": Vector3(.22, .16, -.07), "toeL": Vector3(0, 10, 0)})
+
+# ---------------------------------------------------------------- backstep (one full turn)
+static func keys_backstep(k2: float, k3: float) -> Array:
+	var hug := {"handR": Vector3(.16, 1.16, -.03), "handL": Vector3(.14, 1.08, .05), "elbowR": Vector3(.2, -1, .8), "elbowL": Vector3(.2, -1, -.8),
+		"palmR": Vector3(30, -60, 0), "palmL": Vector3(60, 60, 0),
+		"pelvis": Vector3(6, 0, 0), "waist": Vector3(10, 0, 0), "chest": Vector3(16, 0, 0), "head": Vector3(8, 0, 0)}
+	var push := pose(hug)
+	push = pose({"hip": Vector3(-.04, .83, 0), "footR": Vector3(.1, .47, .22), "toeR": Vector3(30, 40, 0), "kneeR": 75.0, "gripR": 1.0, "gripL": 1.0, "footL": Vector3(.2, .22, -.42), "toeL": Vector3(38, 20, 0), "kneeL": -20.0, "spin": 50.0}, push)
+	var around := pose({"hip": Vector3(0, .96, 0), "footR": Vector3(.18, .58, .1), "toeR": Vector3(45, 0, 0), "kneeR": 0.0, "footL": Vector3(-.42, .36, -.06), "toeL": Vector3(70, 0, 0), "kneeL": 0.0, "spin": 165.0, "head": Vector3(8, 20, 0)}, push)
+	var back := pose({"hip": Vector3(.0, 1.0, 0), "footR": Vector3(-.08, .68, .42), "toeR": Vector3(60, 0, 0), "kneeR": 40.0, "footL": Vector3(0, .35, -.4), "toeL": Vector3(70, 0, 0), "spin": 268.0,
+		"handR": Vector3(.08, 1.12, .22), "handL": Vector3(.06, 1.12, -.22), "elbowR": Vector3(-1, -.3, .8), "elbowL": Vector3(-1, -.3, -.8), "head": Vector3(0, 60, 0)}, around)
+	var land := pose({"hip": Vector3(-.06, .86, 0), "pelvis": Vector3(-6, 30, 0), "waist": Vector3(4, 30, 0), "chest": Vector3(12, 30, 0), "head": Vector3(10, 25, 0),
+		"handR": Vector3(-.42, 1.12, .2), "handL": Vector3(.42, 1.08, -.12), "elbowR": Vector3(-.3, -1, .3), "elbowL": Vector3(.2, -1, -.2),
+		"palmR": Vector3(10, 180, 0), "palmL": Vector3(10, 0, 0),
+		"footR": Vector3(-.02, .21, .09), "toeR": Vector3(34, 22, 0), "footL": Vector3(.46, .46, -.08), "toeL": Vector3(14, 10, 0), "spin": 360.0})
+	var settle := pose({"hip": Vector3(-.06, .81, 0), "footR": Vector3(-.06, .16, .09), "toeR": Vector3(0, 22, 0), "footL": Vector3(.2, .18, -.08), "toeL": Vector3(0, 16, 0),
+		"handR": Vector3(-.36, 1.0, .2), "handL": Vector3(.34, .98, -.12)}, land)
+	return [[0.0, push, "linear"], [k2 * .5, around, "linear"], [k2 - 1.0, pose({"spin": 195.0}, around), "linear"], [k2 + 1.0, back, "linear"], [k3 - 2.0, pose({"spin": 285.0}, back), "linear"], [k3, land, "linear"], [k3 + 5.0, settle, "smooth"], [k3 + 10.0, blend(settle, pose({"spin": 360.0}), .6), "smooth"]]
+
+static func backstep(f: Fighter) -> Dictionary:
+	var loco := f.locomotion()
+	if not _cache.has("backstep"):
+		_cache["backstep"] = keys_backstep(float(loco.pose1EndFrame), float(loco.pose2EndFrame))
+	return sample(_cache["backstep"], (f.def.backstepSeconds - f.remaining_lock_frames() / 60.0) * 60.0)
+
+# ---------------------------------------------------------------- crouching
 static func crouch() -> Dictionary:
-	return pose({"hip": Vector3(-.12, .47, 0), "pelvis": Vector3(20, 18, 0), "waist": Vector3(28, 18, 0), "chest": Vector3(24, 18, 0), "head": Vector3(4, 12, 0),
-		"handR": Vector3(.16, .58, .22), "handL": Vector3(.24, .6, -.14), "elbowR": Vector3(-1, -.2, .5), "elbowL": Vector3(-1, -.2, -.5),
-		"palmR": Vector3(60, 0, 0), "palmL": Vector3(60, 0, 0),
-		"footR": Vector3(.1, .16, .11), "footL": Vector3(-.16, .19, -.09), "toeR": Vector3(0, 10, 0), "toeL": Vector3(16, 10, 0)})
+	return pose({"hip": Vector3(-.23, .42, 0), "pelvis": Vector3(20, 16, 0), "waist": Vector3(42, 16, 0), "chest": Vector3(36, 16, 0), "head": Vector3(4, 14, 0),
+		"handR": Vector3(.2, .54, .17), "handL": Vector3(.26, .5, -.12), "elbowR": Vector3(-.4, -1, .5), "elbowL": Vector3(-.4, -1, -.5),
+		"palmR": Vector3(130, -10, 0), "palmL": Vector3(130, 10, 0),
+		"footR": Vector3(-.09, .16, .09), "footL": Vector3(.05, .16, -.08), "toeR": Vector3(0, 12, 0), "toeL": Vector3(0, 12, 0)})
 
-static func jump(rising: bool) -> Dictionary:
-	if rising:
-		return pose({"hip": Vector3(0, .9, 0), "pelvis": Vector3(6, 14, 0), "waist": Vector3(4, 14, 0), "chest": Vector3(0, 14, 0), "head": Vector3(-10, 12, 0),
-			"handR": Vector3(-.2, .9, .24), "handL": Vector3(-.12, .92, -.22), "footR": Vector3(.16, .42, .09), "footL": Vector3(-.1, .24, -.08), "toeR": Vector3(40, 10, 0), "toeL": Vector3(50, 10, 0)})
-	return pose({"hip": Vector3(-.04, .9, 0), "pelvis": Vector3(14, 14, 0), "waist": Vector3(16, 14, 0), "chest": Vector3(18, 14, 0), "head": Vector3(16, 12, 0),
-		"handR": Vector3(.08, 1.24, .34), "handL": Vector3(.14, 1.22, -.3), "elbowR": Vector3(-1, -.3, .6), "elbowL": Vector3(-1, -.3, -.6), "palmR": Vector3(40, 0, 0), "palmL": Vector3(40, 0, 0),
-		"footR": Vector3(.14, .3, .09), "footL": Vector3(-.06, .36, -.08), "toeR": Vector3(16, 10, 0), "toeL": Vector3(36, 10, 0)})
+static func crouch_guard() -> Dictionary:
+	return pose({"waist": Vector3(48, 18, 0), "chest": Vector3(46, 20, 0), "head": Vector3(16, 14, 0), "handR": Vector3(.22, .68, .14), "handL": Vector3(.33, .82, -.1), "gripL": 1.0,
+		"elbowR": Vector3(0, -1, .5), "elbowL": Vector3(.4, -1, -.4), "palmR": Vector3(-10, 60, 0), "palmL": Vector3(-20, -60, 0)}, crouch())
 
+static func crouch_hit() -> Dictionary:
+	return pose({"hip": Vector3(-.24, .4, 0), "waist": Vector3(46, 20, 0), "chest": Vector3(52, 22, 0), "head": Vector3(56, 16, 0)}, crouch())
+
+# ---------------------------------------------------------------- air
+static func jump(vertical_speed: float) -> Dictionary:
+	var rise := pose({
+		"hip": Vector3(-.01, .735, 0), "gripR": 1.0, "gripL": 1.0, "pelvis": Vector3(4, 34, 0), "waist": Vector3(2, 32, 0), "chest": Vector3(4, 32, 0), "head": Vector3(0, 24, 0),
+		"handR": Vector3(-.17, 1.06, .2), "handL": Vector3(.25, 1.0, -.08), "elbowR": Vector3(-.4, -1, .5), "elbowL": Vector3(.1, -1, -.4), "palmR": Vector3(10, 30, 0), "palmL": Vector3(10, 30, 0),
+		"footR": Vector3(-.33, .2, .1), "toeR": Vector3(62, 14, 0), "footL": Vector3(.0, .37, -.08), "toeL": Vector3(66, 14, 0)})
+	var fall := pose({
+		"hip": Vector3(-.09, .63, 0), "pelvis": Vector3(24, 34, 0), "waist": Vector3(10, 32, 0), "chest": Vector3(6, 30, 0), "head": Vector3(14, 24, 0),
+		"handR": Vector3(-.33, .8, .24), "handL": Vector3(.26, .78, -.14), "elbowR": Vector3(-1, .2, .5), "elbowL": Vector3(.2, .2, -.8), "palmR": Vector3(100, 170, 0), "palmL": Vector3(92, 10, 0),
+		"footR": Vector3(-.16, .3, .1), "toeR": Vector3(58, 16, 0), "footL": Vector3(-.02, .21, -.08), "toeL": Vector3(60, 16, 0)})
+	return blend(rise, fall, smoothstep(1.5, -3.0, vertical_speed) if vertical_speed < 1.5 else 0.0)
+
+## Faces the camera, legs streaming behind (the sprite's 0.85 m offset is already included).
+static func air_dash(time: float) -> Dictionary:
+	var w := sin(time * TAU * 3.0) * .012
+	return pose({
+		"hip": Vector3(.0, 1.2, 0), "gripR": 1.0, "gripL": 1.0, "pelvis": Vector3(20, 62, 0), "waist": Vector3(6, 66, 0), "chest": Vector3(6, 66, 0), "head": Vector3(4, 34, 0),
+		"handR": Vector3(-.2, 1.55, .18), "handL": Vector3(.17, 1.55, .08), "elbowR": Vector3(-.5, -1, 0), "elbowL": Vector3(.6, -1, 0), "palmR": Vector3(10, 60, 0), "palmL": Vector3(10, 60, 0),
+		"footR": Vector3(-.72, .92 + w, -.02), "toeR": Vector3(14, 180, 0), "kneeR": 70.0,
+		"footL": Vector3(-.36, .72 - w, .1), "toeL": Vector3(54, 170, 0), "kneeL": 60.0})
+
+# ---------------------------------------------------------------- hit and guard
 static func hit() -> Dictionary:
-	return pose({"hip": Vector3(-.08, .8, 0), "pelvis": Vector3(-14, 14, 0), "waist": Vector3(-20, 12, 0), "chest": Vector3(-10, 8, 0), "head": Vector3(26, 8, 0),
-		"handR": Vector3(.16, .92, .22), "handL": Vector3(.22, .9, -.2), "palmR": Vector3(110, 0, 0), "palmL": Vector3(110, 0, 0),
-		"footR": Vector3(.14, .16, .1), "footL": Vector3(-.2, .16, -.08)})
+	return pose({"hip": Vector3(.02, .84, 0), "pelvis": Vector3(-12, 32, 0), "waist": Vector3(-34, 30, 0), "chest": Vector3(-34, 28, 0), "head": Vector3(6, 20, 0),
+		"handR": Vector3(-.43, .97, .24), "handL": Vector3(.2, 1.12, -.2), "elbowR": Vector3(-.3, -.4, .6), "elbowL": Vector3(.2, -1, -.3), "palmR": Vector3(120, 170, 0), "palmL": Vector3(60, 10, 0),
+		"footR": Vector3(-.19, .16, .1), "footL": Vector3(.22, .16, -.08)})
 
+## Turned to the camera: one forearm over the head, the other across the chest.
 static func guard_stand() -> Dictionary:
-	return pose({"hip": Vector3(-.08, .8, 0), "pelvis": Vector3(4, 10, 0), "waist": Vector3(8, 8, 0), "chest": Vector3(12, 6, 0), "head": Vector3(14, 6, 0),
-		"handR": Vector3(.28, 1.2, .1), "handL": Vector3(.32, 1.16, -.08), "elbowR": Vector3(-.2, -1, .4), "elbowL": Vector3(-.2, -1, -.4), "palmR": Vector3(-6, 80, 0), "palmL": Vector3(-6, -80, 0),
-		"footR": Vector3(.12, .16, .1), "footL": Vector3(-.2, .16, -.08)})
+	return pose({"hip": Vector3(.0, .86, 0), "pelvis": Vector3(2, 78, 0), "waist": Vector3(2, 78, 0), "chest": Vector3(4, 78, 0), "head": Vector3(12, 70, 0),
+		"handL": Vector3(-.16, 1.6, .16), "elbowL": Vector3(1, .8, .2), "palmL": Vector3(90, 180, 0),
+		"handR": Vector3(.06, 1.13, .2), "elbowR": Vector3(-1, -.8, .3), "palmR": Vector3(14, 40, 0),
+		"footR": Vector3(-.17, .16, .0), "footL": Vector3(.15, .16, .0), "toeR": Vector3(0, 60, 0), "toeL": Vector3(0, 60, 0), "kneeR": 60.0, "kneeL": 110.0})
 
 ## Returns {} when there is no 3D motion yet (the 2D sprite is shown instead).
 static func for_fighter(f: Fighter, shown: String, time: float) -> Dictionary:
 	if f.phase == Sk.Phase.ATTACK and f.current_move != null:
 		return attack(f.current_move.command, f.timer * 60.0)
+	if shown.begins_with("Backstep"):
+		return backstep(f)
 	match shown:
 		"Idle": return idle(time)
 		"Crouch": return crouch()
-		"JumpAscent": return jump(true)
-		"JumpDescent": return jump(false)
-		"StandingGuard", "Provisional 5Guard": return guard_stand()
+		"JumpAscent", "JumpDescent": return jump(INF if f.phase == Sk.Phase.TAKEOFF else f.vertical_speed)
+		"AirDash": return air_dash(time)
+		"StandingGuard": return guard_stand()
 		"Provisional 5Hit": return hit()
-		"Walk": return walk(f.position().x * f.facing / .8, .4, .07, 8)
-		"BackwardWalk": return walk(f.position().x * f.facing / .7, .35, .06, -2)
-		"Dash": return walk(f.position().x * f.facing / 1.5, .75, .16, 30)
+		"Provisional 2Guard": return crouch_guard()
+		"Provisional 2Hit": return crouch_hit()
+		"Walk": return walk(f.position().x * f.facing / .84, .42, .13, 4, 26)
+		"BackwardWalk": return walk(f.position().x * f.facing / .96, .48, .05, -2, 72)
+		"Dash": return dash(time)
 	return {}
+
+## Frames used to blend from the previous action into this one.
+static func blend_frames(f: Fighter, shown: String) -> float:
+	if f.phase == Sk.Phase.ATTACK or shown.contains("Hit"):
+		return 2.0
+	if shown.begins_with("Backstep") or shown == "AirDash" or shown.contains("Guard"):
+		return 3.0
+	return 5.0

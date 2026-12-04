@@ -33,7 +33,8 @@ func add_fighter(f: Fighter, depth: float) -> void:
 	var body := Mannequin.new()
 	body.position.z = depth
 	_viewport.add_child(body)
-	_bodies[f] = {"body": body, "last": f.position(), "facing": f.facing, "clock": 0.0, "rest": 0.0}
+	_bodies[f] = {"body": body, "last": f.position(), "facing": f.facing, "clock": 0.0, "rest": 0.0,
+		"action": "", "from": {}, "pose": {}, "blend": 0.0, "length": 0.0}
 
 ## Same framing as the 2D camera: view = (center x, center y, half height) in meters.
 func frame_view(view: Vector3, ppm: float) -> void:
@@ -57,7 +58,10 @@ func show_fighter(f: Fighter, presented: Dictionary, delta: float) -> bool:
 	var pose := MannequinMotions.for_fighter(f, String(presented.name), b.clock)
 	body.visible = not pose.is_empty()
 	if pose.is_empty():
+		b.action = ""
+		b.pose = {}
 		return false
+	pose = _blended(f, b, String(presented.name), pose, delta)
 	var at := f.position()
 	body.position = Vector3(at.x, at.y, body.position.z)
 	body.scale = Vector3(f.facing, 1, 1)
@@ -75,3 +79,25 @@ func show_fighter(f: Fighter, presented: Dictionary, delta: float) -> bool:
 		b.last = at
 		b.facing = f.facing
 	return true
+
+## Crossfades from the last shown pose when the action changes.
+func _blended(f: Fighter, b: Dictionary, shown: String, pose: Dictionary, delta: float) -> Dictionary:
+	var action := shown
+	if f.phase == Sk.Phase.ATTACK and f.current_move != null:
+		action = "Attack %d" % f.current_move.command
+	elif shown.begins_with("Backstep"):
+		action = "Backstep"
+	elif shown.begins_with("Jump"):
+		action = "Jump"
+	if action != b.action:
+		b.from = b.pose
+		b.length = MannequinMotions.blend_frames(f, shown) * STEP if not b.from.is_empty() else 0.0
+		b.blend = 0.0
+		if not b.from.is_empty():
+			b.from.spin = wrapf(b.from.spin, -180.0, 180.0)
+		b.action = action
+	b.blend += delta
+	if b.blend < b.length:
+		pose = MannequinMotions.blend(b.from, pose, smoothstep(0.0, 1.0, b.blend / b.length))
+	b.pose = pose.duplicate()
+	return pose

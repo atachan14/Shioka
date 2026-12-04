@@ -160,10 +160,9 @@ func _build() -> void:
 	var waist := _group("waist")
 	_limb(waist, 0.075, 0.07, SPINE, navy)
 	var chest := _group("chest")
-	_add(chest, _sphere(0.1), navy, Vector3(0, 0.07, 0), Vector3(.85, 1.0, 1.1))
-	_add(chest, _sphere(0.11), white, Vector3(0, 0.16, 0), Vector3(.85, .85, 1.2))
-	for z in [-1.0, 1.0]:
-		_add(chest, _sphere(0.062), white, Vector3(0.07, 0.11, 0.055 * z))
+	# Flat chest: the character's gender is deliberately unknown.
+	_add(chest, _sphere(0.1), navy, Vector3(0, 0.06, 0), Vector3(.76, 1.0, 1.08))
+	_add(chest, _sphere(0.11), white, Vector3(0, 0.145, 0), Vector3(.72, .86, 1.2))
 	_limb(chest, 0.035, 0.03, 0.1, black, CHEST)
 
 	var head := _group("head")  # origin = head center
@@ -270,17 +269,26 @@ func apply_pose(p: Dictionary) -> void:
 		_place("upper_arm" + side, shoulder, along(arm[0] - shoulder, chest.x), arm[2])
 		_place("forearm" + side, arm[0], along(arm[1] - arm[0], chest.x), arm[2])
 		var palm: Vector3 = p["palm" + side]
-		_place("hand" + side, arm[1], turn(palm.x, palm.y, palm.z))
+		var grip: float = p["grip" + side]  # 1 = fist (short, thick fingers)
+		_parts["hand" + side].transform = Transform3D(turn(palm.x, palm.y, palm.z) * Basis.from_scale(Vector3(1 + grip, 1 - .5 * grip, 1)), arm[1])
 		var socket := hip + pelvis * Vector3(0, -0.02, 0.085 * z)
 		var foot: Vector3 = p["foot" + side]
 		var toe: Vector3 = p["toe" + side]
-		var knee: Vector3 = turn(0, toe.y).x
+		var knee: Vector3 = turn(0, p["knee" + side]).x
 		var leg := solve(socket, foot, THIGH, SHIN, knee)
 		var thigh_basis := along(leg[0] - socket, knee)
 		_place("thigh" + side, socket, thigh_basis, leg[2])
 		_place("ball" + side, socket + (leg[0] - socket).normalized() * 0.09 + pelvis * Vector3(-0.05, 0, 0.085 * z), pelvis)
 		_place("shin" + side, leg[0], along(leg[1] - leg[0], knee), leg[2])
 		_place("foot" + side, leg[1], turn(toe.x, toe.y, toe.z))
+
+	# Whole-body spin around the vertical axis through the hip (backstep).
+	var spin: float = p.spin
+	if absf(spin) > 0.01:
+		var around := Transform3D(turn(0, spin), Vector3.ZERO)
+		var pivot := Vector3(hip.x, 0, hip.z)
+		for n: Node3D in _parts.values():
+			n.transform = Transform3D(Basis.IDENTITY, pivot) * around * Transform3D(Basis.IDENTITY, -pivot) * n.transform
 
 # ---------------------------------------------------------------- hair ribbons
 ## One 60 Hz step. `moved` = how far the whole body moved this step, in character space.
