@@ -342,6 +342,7 @@ func _build_training_page(x: float, right: float) -> void:
 		_value(p, Rect2(0, y + 68, right * .62 - 8, 34), "%dP TG" % (i + 1), -200, 200, func(): return s.settings(n).tg, func(v): s.set_tg(n, v))
 		_toggles["fixed%d" % i] = _button(p, Rect2(right * .62, y + 68, right * .38 - 10, 34), "", func(): s.set_fixed(n, not s.settings(n).fixed_tg))
 	_toggles.second = _button(p, Rect2(0, 372, right * .5, 30), "", func(): scene.set_second_player_control(not scene.second_player_controlled))
+	_toggles.body = _button(p, Rect2(right * .5 + 8, 372, right * .5 - 18, 30), "", func(): scene.set_mannequin_view(not scene.mannequin_view))
 	var info := _label(p, Rect2(0, 410, right - 12, 190), "R: 3-second countdown → control dummy; R again stops. Max 10s.\nP: one-shot playback. Ctrl: reset configured HP/TG/positions.\nOpening menu stops playback; saves a nonempty partial recording.\nRelease held controls at routing boundaries before operating the new actor.\nHP: J edit, W/S ±10, A/D ±1, J commit, K discard.\nHP recovery waits 3 simulation seconds after last HP damage and all stun/stop ends.\nTG fixed blocks every gameplay gain/spend; Ctrl applies the configured value.\nExisting v0.1 TG earning remains deferred even with fixed OFF.\n2P keyboard (Godot): numpad 8/5/4/6 move, 7 9 - kicks, 1 2 3 punches, / Hold, Enter TRC, 0 Dash.", 13)
 	info.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -388,6 +389,7 @@ func _refresh_options() -> void:
 	_toggles.damage.text = "Damage: " + ("ON" if damage_visible else "OFF")
 	_toggles.commands.text = "Commands: " + ("ON" if commands_visible else "OFF")
 	_toggles.second.text = "2P: " + ("keyboard (numpad)" if scene.second_player_controlled else "dummy")
+	_toggles.body.text = "Body (F2): " + ("3D mannequin" if scene.mannequin_view else "2D sprites")
 	for i in 2:
 		_toggles["recover%d" % i].text = "Recovery: " + ("ON" if s.settings(i).recover else "OFF")
 		_toggles["fixed%d" % i].text = "TG fixed: " + ("ON" if s.settings(i).fixed_tg else "OFF")

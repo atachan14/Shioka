@@ -48,6 +48,14 @@ Shioka は 2026-11-16 から Godot 4(GDScript)が正。プロジェクトは `go
 /g/source/tools/Godot/Godot_v4.7.2-stable_win64_console.exe --path godot res://tests/screenshot.tscn -- <保存先のフォルダ>
 ```
 
+## 3D の仮の人形(試作)
+
+2D の画像の代わりに、球と筒で組んだ 3D の人形で表示できる。Training で F2、または Training settings の「Body (F2)」で切り替える。変わるのは見た目だけで、判定・フレーム・入力は同じ。
+
+- 3D の動きがあるのは、5HP と、立ち・歩き・ダッシュ・しゃがみ・ジャンプ・立ちガード・立ちやられ。ほかは 2D の画像が出る。
+- 動きは `mannequin_motions.gd` に数字で書く。手首・足首の位置(m)と体の角度を決めると、肘と膝は計算で決まる。5HP は `keys_5hp()` の `[フレーム, ポーズ, つなぎ方]`。
+- 録画の道具(ウィンドウが開く): `tests/mannequin_ingame.tscn`(Training で同じ操作を 2D / 3D で再生して全フレームを保存)、`tests/mannequin_preview.tscn`(人形の 5HP だけ)。使い方は各 `.gd` の先頭。
+
 ## フォルダの構成(`godot/`)
 
 | 場所 | 中身 |
@@ -55,6 +63,7 @@ Shioka は 2026-11-16 から Godot 4(GDScript)が正。プロジェクトは `go
 | `project.godot` | 設定。物理(固定ロジック)60Hz、画面 1600×900 の論理座標(16:9 で拡大縮小) |
 | `scenes/` | `title.tscn`(入口)、`training.tscn` |
 | `scripts/core/` | 戦闘とキャラの中身。`fighter.gd`(状態・入力の先行・ガード・TRC・投げ・空中ダッシュ)、`combat_formula.gd`(式)、`match.gd`(1フレームの処理順)、`camera_bounds.gd`(画面の端)、`fighter_view.gd`(表示する画像の選択)、`game_data.gd`(データの読み込み) |
+| `scripts/mannequin/` | 3D の仮の人形(試作)。`mannequin.gd`(体の形・関節・髪)、`mannequin_motions.gd`(ポーズと動き)、`mannequin_stage.gd`(2D の画面に重ねる表示) |
 | `scripts/training/` | Training のセッション、録画と再生、ダミー、フレームバー、入力履歴、コンボの表示 |
 | `scripts/input/` | キーボードとパッド(`input_hub.gd`)、KeyConfig、T1 の同時押し、メニュー入力、キーの登録 |
 | `scripts/ui/` | Training の画面・HUD・Option、Title とキャラ選択 |

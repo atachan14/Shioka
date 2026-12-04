@@ -22,6 +22,8 @@ var _textures := {}
 var _rings: Array = []    # {center, age}
 var _overlay: Node2D
 var _background: Node2D
+var mannequins: MannequinStage
+var mannequin_view := false   # true = 3D mannequins instead of the sprites (F2)
 var level_colors := {"minus100": Color(.68, .6, .38, .85), "zero": Color(.76, .94, .32, .19607843),
 	"hundred": Color(.52, .42, .96, .38), "twoHundred": Color(.45, .44, .6, .85)}
 
@@ -48,6 +50,11 @@ func _ready() -> void:
 		s.centered = false
 		add_child(s)
 		_sprites[f] = s
+	mannequins = MannequinStage.new()
+	mannequins.add_fighter(match_.dummy_fighter, -1.0)
+	mannequins.add_fighter(match_.player, 1.0)
+	mannequins.visible = false
+	add_child(mannequins)
 	_overlay = Node2D.new()
 	_overlay.z_index = 10
 	_overlay.draw.connect(_draw_overlay.bind(_overlay))
@@ -94,9 +101,14 @@ func _update_view(delta: float) -> void:
 	camera.position = Vector2(view.x * PPM, -view.y * PPM)
 	var zoom := 1600.0 / (2.0 * view.z * CameraBounds.ASPECT * PPM)
 	camera.zoom = Vector2(zoom, zoom)
+	if mannequin_view:
+		mannequins.frame_view(view, PPM)
 	for f: Fighter in _sprites.keys():
 		var p := FighterView.present(f)
 		var s: Sprite2D = _sprites[f]
+		if mannequin_view and mannequins.show_fighter(f, p, 0.0 if option_visible else delta):
+			s.visible = false
+			continue
 		var path := String(p.sprite)
 		if path.is_empty():
 			s.visible = false
@@ -113,6 +125,14 @@ func _update_view(delta: float) -> void:
 		s.scale = Vector2(-k if p.flip else k, k)
 		var world: Vector2 = f.position() + p.offset
 		s.position = Vector2(world.x * PPM, -world.y * PPM)
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F2:
+		set_mannequin_view(not mannequin_view)
+
+func set_mannequin_view(enabled: bool) -> void:
+	mannequin_view = enabled
+	mannequins.set_active(enabled)
 
 static func to_screen(v: Vector2) -> Vector2:
 	return Vector2(v.x * PPM, -v.y * PPM)
