@@ -92,9 +92,17 @@ static func keys_5hp() -> Array:
 	]
 
 # ---------------------------------------------------------------- 6LP (one-handed palm push)
-# No wind-up: from the stance the left foot takes a half step and the left palm goes straight
-# out with it (same side), fingers up. The body turns a full 90 degrees to face the camera;
-# only the face looks at the opponent. The right arm hangs loosely, a little away from the body.
+# Drawn like the sprites, as a few held key poses: a quick wind-up that holds, a snap to the hit
+# (no in-betweens), a held push, then back to the stance. The left foot takes a half step and the
+# left palm goes straight out with it (same side), fingers up. At the hit the body turns a full
+# 90 degrees to face the camera; only the face looks at the opponent. The right arm hangs loosely.
+static func _6lp_load() -> Dictionary:
+	return pose({
+		"hip": Vector3(-.04, .85, 0), "pelvis": Vector3(-2, 26, 0), "waist": Vector3(0, 22, 0), "chest": Vector3(2, 16, 0), "head": Vector3(6, 20, 0),
+		"handL": Vector3(.04, 1.12, -.13), "elbowL": Vector3(-1, -.6, -.3), "palmL": Vector3(10, 0, 0),
+		"handR": Vector3(-.13, .92, .1), "elbowR": Vector3(-.5, .0, 1), "palmR": Vector3(190, 60, 0),
+		"footL": Vector3(.07, .19, -.07), "toeL": Vector3(6, 24, 0)})
+
 static func _6lp_strike() -> Dictionary:
 	return pose({
 		"hip": Vector3(.08, .84, 0), "pelvis": Vector3(2, 84, 0), "waist": Vector3(4, 88, 0), "chest": Vector3(6, 90, 0), "head": Vector3(6, 4, 0),
@@ -108,13 +116,15 @@ static func _6lp_impact() -> Dictionary:
 	return pose({
 		"hip": Vector3(.1, .83, 0), "handL": Vector3(.7, 1.17, .0), "palmL": Vector3(-6, 0, 0), "straight": 0.6}, _6lp_strike())
 
-## Frames: startup 9 (hit on 9), active 4, recovery 16 = 29.
+## Frames: startup 9 (hit on 9), active 4, recovery 16 = 29. "step" holds the previous pose
+## up to that key and then cuts to it.
 static func keys_6lp() -> Array:
 	return [
 		[0.0, idle(0.0), "linear"],
-		[9.0, _6lp_impact(), "out"],
-		[13.0, _6lp_strike(), "out"],
-		[19.0, pose({"hip": Vector3(.07, .84, 0), "handL": Vector3(.6, 1.15, .0)}, _6lp_strike()), "linear"],
+		[3.0, _6lp_load(), "out"],
+		[9.0, _6lp_impact(), "step"],
+		[21.0, _6lp_strike(), "out"],
+		[25.0, blend(_6lp_strike(), idle(0.0), 0.6), "out"],
 		[29.0, idle(0.0), "smooth"],
 	]
 
