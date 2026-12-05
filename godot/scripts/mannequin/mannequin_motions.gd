@@ -5,7 +5,8 @@ class_name MannequinMotions
 ##   pitch + = lean / point forward, yaw + = turn toward the camera.
 ## hand = wrist, foot = ankle (0.16 above the floor when standing), elbow = bend direction,
 ## knee = yaw the knee points to (follows toe.y unless given), spin = turns the whole body,
-## grip = 1 for a fist, open = 1 for shoulders drawn back (chest out).
+## grip = 1 for a fist, open = 1 for shoulders drawn back (chest out),
+##   straight = 1 for locked knees and elbows (the limbs shorten a little instead of bending).
 ## Poses were measured from the 2D sprites laid over a meter grid.
 
 const BASE := {
@@ -15,7 +16,7 @@ const BASE := {
 	"elbowR": Vector3(-1, .1, .6), "elbowL": Vector3(-1, .1, -.6),
 	"palmR": Vector3(190, 20, 0), "palmL": Vector3(190, 20, 0),
 	"footR": Vector3(-.1, .16, .1), "footL": Vector3(.06, .16, -.08),
-	"toeR": Vector3(0, 24, 0), "toeL": Vector3(0, 24, 0), "kneeR": 24.0, "kneeL": 24.0, "gripR": 0.0, "gripL": 0.0, "spin": 0.0, "open": 0.0,
+	"toeR": Vector3(0, 24, 0), "toeL": Vector3(0, 24, 0), "kneeR": 24.0, "kneeL": 24.0, "gripR": 0.0, "gripL": 0.0, "spin": 0.0, "open": 0.0, "straight": 0.0,
 }
 
 static func pose(changes: Dictionary, base := BASE) -> Dictionary:
@@ -119,15 +120,15 @@ static func idle(time: float) -> Dictionary:
 	return pose({"hip": BASE.hip + Vector3(0, -.006 + .006 * b, 0), "chest": BASE.chest + Vector3(1.5 * b, 0, 0),
 		"handR": BASE.handR + Vector3(0, .008 * b, 0), "handL": BASE.handL + Vector3(0, .008 * b, 0)})
 
-## One gait, two directions, measured from the sprites. Forward: the hips lead and the upper
-## body leans back. Back: hips and chest face the camera, the legs walk away, the head keeps
-## watching the opponent.
-const WALK := {"cycle": 1.22, "way": 1.0, "legs": 16.0, "lane": .02, "hip": Vector3(.065, .876, 0), "feet": .005,
-	"pelvis": Vector3(-12, 42, 0), "waist": Vector3(-17, 40, 0), "chest": Vector3(-5, 36, 0), "head": Vector3(5, 26, 0), "open": .6,
-	"twist": 12.0, "sway": 10.0, "start": .46}
-const WALK_BACK := {"cycle": 1.22, "way": -1.0, "legs": 152.0, "lane": -.02, "hip": Vector3(-.03, .876, 0), "feet": -.005,
-	"pelvis": Vector3(-6, 114, 0), "waist": Vector3(-10, 92, 0), "chest": Vector3(-14, 76, 0), "head": Vector3(4, 40, 0), "open": 1.0,
-	"twist": 9.0, "sway": 8.0, "start": .46}
+## One gait, two directions, measured from the sprites. Forward: an upright body with a
+## lowered face. Back: hips, chest and face are turned away from the opponent in steps, the
+## legs walk off and the eyes stay on the opponent. Knees and elbows are straight.
+const WALK := {"cycle": 1.22, "way": 1.0, "legs": 16.0, "lane": .02, "hip": Vector3(-.01, .872, 0), "feet": .0,
+	"pelvis": Vector3(0, 44, 0), "waist": Vector3(2, 42, 0), "chest": Vector3(6, 40, 0), "head": Vector3(18, 42, 0), "open": .3,
+	"twist": 10.0, "sway": 8.0, "start": .46}
+const WALK_BACK := {"cycle": 1.32, "way": -1.0, "legs": 154.0, "lane": -.02, "hip": Vector3(-.075, .876, 0), "feet": -.045,
+	"pelvis": Vector3(-4, 124, 0), "waist": Vector3(-6, 114, 0), "chest": Vector3(-8, 105, 0), "head": Vector3(3, 60, 0), "open": .8,
+	"twist": 9.0, "sway": 7.0, "start": .46}
 const STANCE := 0.5           # part of the cycle a foot is on the ground
 const HEEL := Vector2(-.08, -.16)
 const BALL := Vector2(.12, -.16)
@@ -175,7 +176,7 @@ static func walk(walked: float, g: Dictionary) -> Dictionary:
 		"pelvis": g.pelvis + Vector3(0, -g.twist * swing, -g.sway * weight),
 		"waist": g.waist + Vector3(0, -g.twist * .2 * swing, g.sway * .4 * weight),
 		"chest": g.chest + Vector3(1.0 * bounce, g.twist * .7 * swing, g.sway * .5 * weight),
-		"head": g.head + Vector3(-1.0 * bounce, 0, 0), "open": g.open})
+		"head": g.head + Vector3(-1.0 * bounce, 0, 0), "open": g.open, "straight": 1.0})
 	var front := turned(Vector3(1, 0, 0), p.chest.y)
 	var right := turned(Vector3(0, 0, 1), p.chest.y)
 	var neck: Vector3 = p.hip + Mannequin.turn(p.waist.x, p.waist.y).y * .18 + Mannequin.turn(p.chest.x, p.chest.y).y * .195
@@ -183,23 +184,28 @@ static func walk(walked: float, g: Dictionary) -> Dictionary:
 		var sign_ := 1.0 if side == "R" else -1.0
 		var step := _step(fposmod(phase + (0.0 if side == "R" else .5), 1.0), g.cycle)
 		var socket := turned(Vector3(0, 0, sign_ * .085), g.pelvis.y).x   # the hips are turned: keep both steps equal
-		p["foot" + side] = Vector3(g.feet + step.x * way + socket * .7, step.y, sign_ * g.lane)
+		p["foot" + side] = Vector3(g.feet + step.x * way + socket * .35, step.y, sign_ * g.lane)
 		p["toe" + side] = Vector3(step.z, g.legs, 0)
 		p["knee" + side] = g.legs
 		# The arm swings against its own leg, a little late; the hand trails behind the forearm.
 		var a := -sign_ * cos((phase - .05) * TAU)
 		var late := -sign_ * cos((phase - .12) * TAU)
 		var shoulder := neck + right * .135 * sign_
+		var reach: Vector3   # shoulder -> wrist
 		if way > 0.0:
-			var r := deg_to_rad(10.0 + 32.0 * a)
-			p["hand" + side] = shoulder + Vector3(sin(r) * .44, -cos(r) * .44, sign_ * .15)
-			p["elbow" + side] = Vector3(-1, -.1, .45 * sign_)
-			p["palm" + side] = Vector3(160.0 - 34.0 * late, 20.0 * sign_, 8.0 * sign_)
+			var r := deg_to_rad(8.0 + 34.0 * a)
+			reach = Vector3(sin(r) * .46, -cos(r) * .46, sign_ * .15)
+			p["palm" + side] = Vector3(174.0 - 36.0 * late, 20.0 * sign_, 8.0 * sign_)
 		else:
-			# Held out at both sides of the body, so neither arm slips behind it.
-			p["hand" + side] = shoulder + right * sign_ * (.235 + .015 * a) + front * (.14 + .06 * a) + Vector3(way * .05 * a, -.385 + .02 * absf(a), 0)
-			p["elbow" + side] = right * sign_ * .3 - front
-			p["palm" + side] = Vector3(176.0 - 16.0 * late, p.chest.y + 62.0 * sign_, 12.0 * sign_)
+			# The sprite shows one end of this swing: right arm ahead, left arm behind. Both
+			# hands pass on the camera side of the hips.
+			var x := -.13 - .07 * a if side == "R" else .09 - .11 * a
+			var z := .15 if side == "R" else .2 + .07 * a
+			reach = Vector3(x, -sqrt(.48 * .48 - x * x - z * z), z)
+			var x_late := -.13 - .07 * late if side == "R" else .09 - .11 * late
+			p["palm" + side] = Vector3(180.0 - rad_to_deg(atan2(x_late, .4)), 35.0 * sign_, 0)
+		p["hand" + side] = shoulder + reach
+		p["elbow" + side] = Vector3(-way, -.1, .45 * sign_)
 	return p
 
 static func turned(v: Vector3, yaw: float) -> Vector3:
@@ -314,6 +320,6 @@ static func blend_frames(f: Fighter, shown: String) -> float:
 		return 2.0
 	if shown.begins_with("Backstep") or shown == "AirDash" or shown.contains("Guard"):
 		return 3.0
-	if shown.contains("Walk") or shown == "Idle":
+	if shown.contains("Walk"):
 		return 7.0
 	return 5.0

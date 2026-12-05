@@ -45,9 +45,9 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		vp.get_texture().get_image().save_png(out.path_join("pose_%s.png" % name_))
-	# Both walks at the real speed (3.5 m/s), 44 frames each.
+	# Both walks at the real speed (3.5 m/s), 45 frames each.
 	for back in 2:
-		for i in range(-60, 44):
+		for i in range(-60, 45):
 			var walked := i * 3.5 / 60.0
 			body.apply_pose(MannequinMotions.walk(walked, MannequinMotions.WALK_BACK if back else MannequinMotions.WALK))
 			if i == -60:

@@ -159,10 +159,15 @@ func _build() -> void:
 	_add(pelvis, _sphere(0.085), white, Vector3(-0.03, 0.04, 0), Vector3(1.1, .7, 1.5))
 	var waist := _group("waist")
 	_limb(waist, 0.075, 0.07, SPINE, navy)
+	# Dark front line and collar stone, as on the sprites: they show which way the body faces.
+	_add(waist, _sphere(0.05), black, Vector3(0.043, 0.09, 0), Vector3(.75, 2.0, .5))
 	var chest := _group("chest")
 	# Flat chest: the character's gender is deliberately unknown.
 	_add(chest, _sphere(0.1), navy, Vector3(0, 0.06, 0), Vector3(.76, 1.0, 1.08))
 	_add(chest, _sphere(0.11), white, Vector3(0, 0.145, 0), Vector3(.72, .86, 1.2))
+	_add(chest, _sphere(0.05), black, Vector3(0.046, 0.035, 0), Vector3(.78, 1.7, .5))
+	_add(chest, _sphere(0.05), black, Vector3(0.045, 0.165, 0), Vector3(.85, .55, 1.0))
+	_add(chest, _sphere(0.014), cyan, Vector3(0.09, 0.17, 0))
 	_limb(chest, 0.035, 0.03, 0.1, black, CHEST)
 
 	var head := _group("head")  # origin = head center
@@ -231,11 +236,13 @@ static func along(d: Vector3, front: Vector3) -> Basis:
 	return Basis(y.cross(z), y, z)
 
 ## Two-bone IK. Returns [middle, end, stretch]; limbs stretch when the target is too far.
-static func solve(a: Vector3, target: Vector3, l1: float, l2: float, pole: Vector3) -> Array:
+## straight = 1: they also shorten by up to 9 % so that the joint does not bend.
+static func solve(a: Vector3, target: Vector3, l1: float, l2: float, pole: Vector3, straight := 0.0) -> Array:
 	var d := target - a
 	var dist := maxf(d.length(), 0.001)
 	var dir := d / dist
-	var stretch := maxf(1.0, dist / ((l1 + l2) * 0.999))
+	var fit := dist / ((l1 + l2) * 0.999)
+	var stretch := maxf(lerpf(1.0, 0.91, straight), fit)
 	l1 *= stretch
 	l2 *= stretch
 	dist = maxf(dist, absf(l1 - l2) + 0.001)
@@ -265,7 +272,7 @@ func apply_pose(p: Dictionary) -> void:
 	for side in ["R", "L"]:
 		var z := 1.0 if side == "R" else -1.0
 		var shoulder := ribs + chest * Vector3(-0.035 * p.open, CHEST * long - 0.035, 0.135 * z)
-		var arm := solve(shoulder, p["hand" + side], UPPER_ARM, FOREARM, p["elbow" + side])
+		var arm := solve(shoulder, p["hand" + side], UPPER_ARM, FOREARM, p["elbow" + side], p.straight)
 		_place("upper_arm" + side, shoulder, along(arm[0] - shoulder, chest.x), arm[2])
 		_place("forearm" + side, arm[0], along(arm[1] - arm[0], chest.x), arm[2])
 		var palm: Vector3 = p["palm" + side]
@@ -275,7 +282,7 @@ func apply_pose(p: Dictionary) -> void:
 		var foot: Vector3 = p["foot" + side]
 		var toe: Vector3 = p["toe" + side]
 		var knee: Vector3 = turn(0, p["knee" + side]).x
-		var leg := solve(socket, foot, THIGH, SHIN, knee)
+		var leg := solve(socket, foot, THIGH, SHIN, knee, p.straight)
 		var thigh_basis := along(leg[0] - socket, knee)
 		_place("thigh" + side, socket, thigh_basis, leg[2])
 		_place("ball" + side, socket + (leg[0] - socket).normalized() * 0.09 + pelvis * Vector3(-0.05, 0, 0.085 * z), pelvis)
