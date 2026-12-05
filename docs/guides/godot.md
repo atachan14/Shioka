@@ -54,7 +54,7 @@ Shioka は 2026-11-16 から Godot 4(GDScript)が正。プロジェクトは `go
 
 - 3D の動きがあるのは、5HP と、立ち・歩き(前後)・ダッシュ・バックステップ・しゃがみ・ジャンプ・空中ダッシュ・ガード(立ち / しゃがみ)・やられ(立ち / しゃがみ)。ポーズは 2D の画像に合わせてある。ほかは 2D の画像が出る。
 - 動きは `mannequin_motions.gd` に数字で書く。手首・足首の位置(m)と体の角度を決めると、肘と膝は計算で決まる。5HP は `keys_5hp()` の `[フレーム, ポーズ, つなぎ方]`。
-- 録画の道具(ウィンドウが開く): `tests/mannequin_ingame.tscn`(Training で同じ操作を 2D / 3D で再生して全フレームを保存)、`tests/mannequin_preview.tscn`(人形の 5HP と、動作ごとのポーズ)。使い方は各 `.gd` の先頭。
+- 録画の道具(ウィンドウが開く): `tests/mannequin_ingame.tscn`(Training で同じ操作を 2D / 3D で再生して全フレームを保存)、`tests/mannequin_preview.tscn`(人形の 5HP と歩きのコマ送り、動作ごとのポーズ)。使い方は各 `.gd` の先頭。
 
 ## フォルダの構成(`godot/`)
 

@@ -34,7 +34,7 @@ func add_fighter(f: Fighter, depth: float) -> void:
 	body.position.z = depth
 	_viewport.add_child(body)
 	_bodies[f] = {"body": body, "last": f.position(), "facing": f.facing, "clock": 0.0, "rest": 0.0,
-		"action": "", "from": {}, "pose": {}, "blend": 0.0, "length": 0.0}
+		"shown": "", "start": 0.0, "action": "", "from": {}, "pose": {}, "blend": 0.0, "length": 0.0}
 
 ## Same framing as the 2D camera: view = (center x, center y, half height) in meters.
 func frame_view(view: Vector3, ppm: float) -> void:
@@ -55,7 +55,10 @@ func show_fighter(f: Fighter, presented: Dictionary, delta: float) -> bool:
 	var b: Dictionary = _bodies[f]
 	var body: Mannequin = b.body
 	b.clock += delta
-	var pose := MannequinMotions.for_fighter(f, String(presented.name), b.clock)
+	if b.shown != String(presented.name):
+		b.shown = String(presented.name)
+		b.start = f.position().x
+	var pose := MannequinMotions.for_fighter(f, b.shown, b.clock, absf(f.position().x - b.start))
 	body.visible = not pose.is_empty()
 	if pose.is_empty():
 		b.action = ""

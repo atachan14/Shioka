@@ -294,6 +294,8 @@ func apply_pose(p: Dictionary) -> void:
 ## One 60 Hz step. `moved` = how far the whole body moved this step, in character space.
 func step_hair(moved := Vector3.ZERO) -> void:
 	var head: Transform3D = _parts.head.transform
+	# At walking speed the air mostly moves along, so the hair hangs; from dash speed it streams.
+	var calm := Vector3(moved.x * .14 * .75 * (1.0 - smoothstep(.06, .1, absf(moved.x))), 0, 0)
 	for h in _hair:
 		var root: Vector3 = head * (h.anchor as Vector3)
 		if not _hair_ready:
@@ -307,7 +309,7 @@ func step_hair(moved := Vector3.ZERO) -> void:
 			var now: Vector3 = pts[i] - moved
 			var velocity: Vector3 = (now - (prev[i] - moved)) * 0.86
 			prev[i] = now
-			pts[i] = now + velocity.limit_length(0.12) + Vector3(-0.0016, -0.0045, 0)
+			pts[i] = now + velocity.limit_length(0.12) + calm + Vector3(-0.0016, -0.0045, 0)
 		for _n in 8:
 			pts[0] = root
 			for i in range(1, HAIR_NODES):

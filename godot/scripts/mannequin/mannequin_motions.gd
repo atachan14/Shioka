@@ -119,30 +119,70 @@ static func idle(time: float) -> Dictionary:
 	return pose({"hip": BASE.hip + Vector3(0, -.006 + .006 * b, 0), "chest": BASE.chest + Vector3(1.5 * b, 0, 0),
 		"handR": BASE.handR + Vector3(0, .008 * b, 0), "handL": BASE.handL + Vector3(0, .008 * b, 0)})
 
-## phase: 0..1 over two steps. stride and lift in meters. yaw = how far the body faces the camera.
-static func walk(phase: float, stride: float, lift: float, lean: float, yaw: float) -> Dictionary:
-	var p := pose({"pelvis": Vector3(lean * .5, yaw, 0), "waist": Vector3(lean * .8, yaw, 0), "chest": Vector3(lean, yaw, 0), "head": Vector3(2, minf(yaw, 35), 0)})
-	var front := turned(Vector3(1, 0, 0), yaw)
-	var right := turned(Vector3(0, 0, 1), yaw)
+## One gait, two directions. Forward: an upright strut. Back: the legs turn around and walk
+## away while the head keeps watching the opponent (as in the sprite).
+const WALK := {"cycle": 1.3, "way": 1.0, "legs": 14.0, "pelvis": 26.0, "waist": 28.0, "chest": 32.0, "head": 26.0, "lean": 3.0, "lane": .05, "hip": .846, "arm": 30.0, "start": .46}
+const WALK_BACK := {"cycle": 1.16, "way": -1.0, "legs": 154.0, "pelvis": 136.0, "waist": 108.0, "chest": 88.0, "head": 38.0, "lean": -2.0, "lane": -.045, "hip": .846, "arm": 20.0, "start": .46}
+const STANCE := 0.5          # part of the cycle a foot is on the ground
+const HEEL := Vector2(-.08, -.16)
+const BALL := Vector2(.12, -.16)
+const TOE := Vector2(.2, -.15)
+
+## Ankle (along the walking direction, height) and foot pitch. While the foot is down it moves
+## exactly as fast as the ground: it lands on the heel, lies flat, then rolls off the ball.
+static func _step(ph: float, cycle: float) -> Vector3:
+	if ph < STANCE:
+		var t := ph / STANCE
+		var at := (STANCE * .5 - ph) * cycle + .03
+		var pitch := -20.0 * (1.0 - smoothstep(0.0, .22, t)) + 42.0 * pow(maxf(0.0, (t - .55) / .45), 1.6)
+		var pivot := HEEL if pitch < 0.0 else BALL
+		var ankle := Vector2(at + pivot.x, 0) - pivot.rotated(-deg_to_rad(pitch))
+		return Vector3(ankle.x, maxf(ankle.y, -TOE.rotated(-deg_to_rad(pitch)).y), pitch)
+	var off := _step(STANCE - .0001, cycle)
+	var land := _step(0.0, cycle)
+	var s := (ph - STANCE) / (1.0 - STANCE)
+	var slope := -cycle * (1.0 - STANCE) * .55
+	var x := _hermite(off.x, land.x, slope, slope, s)
+	var y := lerpf(off.y, land.y, smoothstep(0.0, 1.0, s)) + .075 * sin(PI * pow(s, .8))
+	var pitch2 := lerpf(off.z + 14.0 * sin(PI * minf(s * 2.0, 1.0)), land.z, smoothstep(.15, .85, s))
+	return Vector3(x, y, pitch2)
+
+static func _hermite(a: float, b: float, ma: float, mb: float, t: float) -> float:
+	var t2 := t * t
+	var t3 := t2 * t
+	return (2 * t3 - 3 * t2 + 1) * a + (t3 - 2 * t2 + t) * ma + (3 * t2 - 2 * t3) * b + (t3 - t2) * mb
+
+## walked = meters since the walk began. The right foot leaves the ground first.
+static func walk(walked: float, g: Dictionary) -> Dictionary:
+	var phase: float = g.start + walked / g.cycle
+	var way: float = g.way
+	var swing := cos(phase * TAU)              # +1 = right foot in front
+	var weight := sin((phase + .03) * TAU)     # +1 = standing on the right foot
+	var bounce := -cos((phase - .04) * TAU * 2.0)
+	var p := pose({
+		"hip": Vector3(.012 * way, g.hip + .018 * bounce, .018 * weight),
+		"pelvis": Vector3(2.0, g.pelvis - 9.0 * swing, 6.0 * weight),
+		"waist": Vector3(g.lean, g.waist - 2.0 * swing, -2.0 * weight),
+		"chest": Vector3(g.lean + 1.5 * bounce, g.chest + 8.0 * swing, -4.0 * weight),
+		"head": Vector3(2.0 - 1.0 * bounce, g.head, 0)})
 	for side in ["R", "L"]:
 		var sign_ := 1.0 if side == "R" else -1.0
-		var ph := fposmod(phase + (0.0 if side == "R" else 0.5), 1.0)
-		var x := 0.0
-		var y := 0.0
-		if ph < 0.5:
-			x = lerpf(stride * .5, -stride * .5, ph * 2.0)
-		else:
-			var t := (ph - 0.5) * 2.0
-			x = lerpf(-stride * .5, stride * .5, t * t * (3.0 - 2.0 * t))
-			y = sin(t * PI) * lift
-		p["foot" + side] = Vector3(x - .02, .16 + y, sign_ * .07)
-		p["toe" + side] = Vector3(y * 260.0 if ph < 0.8 else y * 40.0, yaw * .6, 0)
-		p["knee" + side] = yaw * .6
-		var swing := -cos(ph * TAU) * stride * .45
-		p["hand" + side] = Vector3(.0, .84, 0) + right * sign_ * .24 + front * .04 + Vector3(swing, absf(swing) * .2, 0)
-		p["elbow" + side] = -front + right * sign_ * .4
-		p["palm" + side] = Vector3(172 - swing * 140.0, yaw + 60.0 * sign_, 0)
-	p.hip = Vector3(0, .845 + .012 * cos(phase * TAU * 2.0 + PI), 0)
+		var step := _step(fposmod(phase + (0.0 if side == "R" else .5), 1.0), g.cycle)
+		var socket := turned(Vector3(0, 0, sign_ * .085), g.pelvis).x   # the hips are turned: keep both steps equal
+		p["foot" + side] = Vector3(step.x * way + socket * .7, step.y, sign_ * g.lane)
+		p["toe" + side] = Vector3(step.z, g.legs, 0)
+		p["knee" + side] = g.legs
+		# The arm swings against its own leg, a little late; the hand trails behind the forearm.
+		var a: float = g.arm * -sign_ * cos((phase - .05) * TAU) + 4.0
+		var late: float = g.arm * -sign_ * cos((phase - .12) * TAU) + 4.0
+		var right := turned(Vector3(0, 0, 1), p.chest.y)
+		var front := turned(Vector3(1, 0, 0), p.chest.y)
+		var shoulder: Vector3 = p.hip + Vector3(0, .37, 0) + right * .135 * sign_
+		var along_ := Vector3(way, 0, 0)
+		var r := deg_to_rad(a)
+		p["hand" + side] = shoulder + along_ * sin(r) * .48 + Vector3(0, -cos(r) * .48, 0) + right * sign_ * .07
+		p["elbow" + side] = -front * .8 + right * sign_ * .7 - along_ * .4
+		p["palm" + side] = Vector3(184.0 - way * late * 1.1, 24.0 * sign_, 0)
 	return p
 
 static func turned(v: Vector3, yaw: float) -> Vector3:
@@ -231,7 +271,8 @@ static func guard_stand() -> Dictionary:
 		"footR": Vector3(-.17, .16, .0), "footL": Vector3(.15, .16, .0), "toeR": Vector3(0, 60, 0), "toeL": Vector3(0, 60, 0), "kneeR": 60.0, "kneeL": 110.0})
 
 ## Returns {} when there is no 3D motion yet (the 2D sprite is shown instead).
-static func for_fighter(f: Fighter, shown: String, time: float) -> Dictionary:
+## walked = meters moved since `shown` began.
+static func for_fighter(f: Fighter, shown: String, time: float, walked: float) -> Dictionary:
 	if f.phase == Sk.Phase.ATTACK and f.current_move != null:
 		return attack(f.current_move.command, f.timer * 60.0)
 	if shown.begins_with("Backstep"):
@@ -245,8 +286,8 @@ static func for_fighter(f: Fighter, shown: String, time: float) -> Dictionary:
 		"Provisional 5Hit": return hit()
 		"Provisional 2Guard": return crouch_guard()
 		"Provisional 2Hit": return crouch_hit()
-		"Walk": return walk(f.position().x * f.facing / .84, .42, .13, 4, 26)
-		"BackwardWalk": return walk(f.position().x * f.facing / .96, .48, .05, -2, 72)
+		"Walk": return walk(walked, WALK)
+		"BackwardWalk": return walk(walked, WALK_BACK)
 		"Dash": return dash(time)
 	return {}
 
@@ -256,4 +297,6 @@ static func blend_frames(f: Fighter, shown: String) -> float:
 		return 2.0
 	if shown.begins_with("Backstep") or shown == "AirDash" or shown.contains("Guard"):
 		return 3.0
+	if shown.contains("Walk") or shown == "Idle":
+		return 7.0
 	return 5.0
