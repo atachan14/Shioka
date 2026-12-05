@@ -5,10 +5,10 @@ class_name Sk
 
 enum Cmd { JUMP, LIGHT, MEDIUM, HEAVY, SLASH, HEAVY_SLASH, CANCEL, SWEEP, THROW, SPECIAL, STRONG_KICK, SPECIAL2,
 	CROUCH_WEAK_KICK, CROUCH_MEDIUM_KICK, CROUCH_STRONG_KICK, AIR_STRONG_KICK, AIR_DOWN_STRONG_KICK, AIR_STRONG_PUNCH,
-	FORWARD_SPECIAL1, AIR_SPECIAL2, CROUCH_WEAK_PUNCH, CROUCH_MEDIUM_PUNCH, CROUCH_STRONG_PUNCH }
+	FORWARD_SPECIAL1, AIR_SPECIAL2, CROUCH_WEAK_PUNCH, CROUCH_MEDIUM_PUNCH, CROUCH_STRONG_PUNCH, FORWARD_LIGHT }
 const CMD_NAMES := ["Jump", "Light", "Medium", "Heavy", "Slash", "HeavySlash", "Cancel", "Sweep", "Throw", "Special", "StrongKick", "Special2",
 	"CrouchWeakKick", "CrouchMediumKick", "CrouchStrongKick", "AirStrongKick", "AirDownStrongKick", "AirStrongPunch",
-	"ForwardSpecial1", "AirSpecial2", "CrouchWeakPunch", "CrouchMediumPunch", "CrouchStrongPunch"]
+	"ForwardSpecial1", "AirSpecial2", "CrouchWeakPunch", "CrouchMediumPunch", "CrouchStrongPunch", "ForwardLight"]
 
 enum Lock { NONE, TAKEOFF, LANDING, STARTUP, ACTIVE, RECOVERY, HITSTUN, GUARD_STUN, AIR_ACTION, BACKSTEP, KNOCKDOWN, DOWN, GET_UP,
 	THROW_STARTUP, THROW_ACTIVE, THROW_RECOVERY, THROW_HOLD, THROWN, BLOCKSTUN }

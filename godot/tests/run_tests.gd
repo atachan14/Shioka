@@ -40,6 +40,7 @@ func eq(a, b, label: String) -> void:
 func _init() -> void:
 	test_formula()
 	test_5lp_hit()
+	test_6lp()
 	test_guard()
 	test_chain()
 	test_5hk_length()
@@ -118,6 +119,25 @@ func test_5lp_hit() -> void:
 	eq(contact_tick, 6, "5LP startup: contact on the 6th tick")
 	eq(attacker_idle, 26, "5LP ends at tick 19 + 7 hitstop")
 	eq(defender_idle, 26, "dummy leaves hitstun at tick 6 + 7 + 13")
+
+## 6 + LP is the palm push (FORWARD_LIGHT): its own move, hit on the 9th tick.
+func test_6lp() -> void:
+	var r := new_match(1.0)
+	var m: Match = r[0]
+	r[1].at(1).movement = Vector2(1, 0)
+	press_slot(r[1], 1, Sk.Slot.J)
+	var contact_tick := -1
+	var seq := m.dummy_fighter.contact_sequence
+	var cmd := -1
+	for t in range(1, 30):
+		m.step()
+		if cmd < 0 and m.player.current_move != null:
+			cmd = m.player.current_move.command
+		if contact_tick < 0 and m.dummy_fighter.contact_sequence != seq:
+			contact_tick = t
+	eq(cmd, Sk.Cmd.FORWARD_LIGHT, "6LP comes out as the palm push")
+	eq(contact_tick, 9, "6LP startup: contact on the 9th tick")
+	expect(not MannequinMotions.attack(Sk.Cmd.FORWARD_LIGHT, 9.0).is_empty(), "the mannequin has a 6LP pose")
 
 func test_guard() -> void:
 	var r := new_match(1.0)

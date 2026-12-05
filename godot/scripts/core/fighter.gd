@@ -655,6 +655,8 @@ func _directional_command(command: int) -> int:
 			return C.AIR_SPECIAL2
 	if grounded and movement.y > -0.5 and movement.x * f > 0.1 and command == C.SPECIAL:
 		return C.FORWARD_SPECIAL1
+	if grounded and movement.y > -0.5 and movement.x * f > 0.1 and command == C.LIGHT:
+		return C.FORWARD_LIGHT
 	if command == C.STRONG_KICK and grounded and movement.y < -0.5 and movement.x * f > 0.1:
 		return C.SWEEP
 	if grounded and movement.y < -0.5:

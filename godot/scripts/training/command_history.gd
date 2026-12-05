@@ -80,7 +80,7 @@ static func format(move: Vector2, facing: int, airborne: bool, action: String) -
 
 static func _base(c: int) -> int:
 	match c:
-		Sk.Cmd.CROUCH_WEAK_PUNCH: return Sk.Cmd.LIGHT
+		Sk.Cmd.CROUCH_WEAK_PUNCH, Sk.Cmd.FORWARD_LIGHT: return Sk.Cmd.LIGHT
 		Sk.Cmd.CROUCH_MEDIUM_PUNCH: return Sk.Cmd.MEDIUM
 		Sk.Cmd.CROUCH_STRONG_PUNCH, Sk.Cmd.AIR_STRONG_PUNCH: return Sk.Cmd.HEAVY
 		Sk.Cmd.CROUCH_WEAK_KICK: return Sk.Cmd.SLASH
