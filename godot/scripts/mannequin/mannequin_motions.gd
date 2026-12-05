@@ -96,12 +96,16 @@ static func keys_5hp() -> Array:
 # (no in-betweens), a held push, then back to the stance. The left foot takes a half step and the
 # left palm goes straight out with it (same side), fingers up. At the hit the body turns a full
 # 90 degrees to face the camera; only the face looks at the opponent. The right arm hangs loosely.
+## Wind-up: the weight sits on the right leg and the left knee comes up; the upper body twists
+## away (left shoulder back, more than the hips) with the left palm drawn back beside the chest.
+## The hit releases the twist all the way round to face the camera.
 static func _6lp_load() -> Dictionary:
 	return pose({
-		"hip": Vector3(-.04, .85, 0), "pelvis": Vector3(-2, 26, 0), "waist": Vector3(0, 22, 0), "chest": Vector3(2, 16, 0), "head": Vector3(6, 20, 0),
-		"handL": Vector3(.04, 1.12, -.13), "elbowL": Vector3(-1, -.6, -.3), "palmL": Vector3(10, 0, 0),
-		"handR": Vector3(-.13, .92, .1), "elbowR": Vector3(-.5, .0, 1), "palmR": Vector3(190, 60, 0),
-		"footL": Vector3(.07, .19, -.07), "toeL": Vector3(6, 24, 0)})
+		"hip": Vector3(-.07, .85, .03), "pelvis": Vector3(0, 4, 0), "waist": Vector3(0, -14, 0), "chest": Vector3(0, -34, 0), "head": Vector3(6, 8, 0),
+		"handL": Vector3(-.08, 1.1, -.17), "elbowL": Vector3(-1, -.6, -.4), "palmL": Vector3(10, 0, 0),
+		"handR": Vector3(-.12, .92, .12), "elbowR": Vector3(-.3, .0, 1), "palmR": Vector3(190, 60, 0),
+		"footL": Vector3(.02, .3, -.06), "toeL": Vector3(20, 10, 0), "kneeL": 10.0,
+		"footR": Vector3(-.1, .16, .08), "toeR": Vector3(0, 30, 0)})
 
 static func _6lp_strike() -> Dictionary:
 	return pose({
