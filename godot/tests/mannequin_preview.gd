@@ -37,7 +37,8 @@ func _ready() -> void:
 	var poses := {"groundDash0": MannequinMotions.dash(0), "airDash0": MannequinMotions.air_dash(0), "jump0": MannequinMotions.jump(9), "jump1": MannequinMotions.jump(-9),
 		"backstep0": bs[0][1], "backstep2": bs[1][1], "backstep4": bs[2][1], "backstep8": bs[3][1], "crouch0": MannequinMotions.crouch(),
 		"guard": MannequinMotions.guard_stand(), "5Hit": MannequinMotions.hit(), "2Guard": MannequinMotions.crouch_guard(), "2Hit": MannequinMotions.crouch_hit(),
-		"forwardWalk0": MannequinMotions.walk(.728, MannequinMotions.WALK), "forwardWalk1": MannequinMotions.walk(1.0, MannequinMotions.WALK), "backwardWalk0": MannequinMotions.walk(.65, MannequinMotions.WALK_BACK)}
+		"backwardWalk0": _walk(MannequinMotions.WALK_BACK, 0.0), "backwardWalk1": _walk(MannequinMotions.WALK_BACK, .5),
+		"forwardWalk0": _walk(MannequinMotions.WALK, 0.0), "forwardWalk1": _walk(MannequinMotions.WALK, .25), "forwardWalk2": _walk(MannequinMotions.WALK, .5), "forwardWalk3": _walk(MannequinMotions.WALK, .75)}
 	for name_: String in poses:
 		body.apply_pose(poses[name_])
 		body.reset_hair()
@@ -58,3 +59,7 @@ func _ready() -> void:
 			await RenderingServer.frame_post_draw
 			vp.get_texture().get_image().save_png(out.path_join("walk%d_%02d.png" % [back, i]))
 	get_tree().quit()
+
+## The walk at a given point of its cycle (0 = the right foot lands).
+func _walk(gait: Dictionary, phase: float) -> Dictionary:
+	return MannequinMotions.walk((phase - gait.start) * gait.cycle, gait)

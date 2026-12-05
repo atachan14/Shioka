@@ -5,7 +5,7 @@ class_name MannequinMotions
 ##   pitch + = lean / point forward, yaw + = turn toward the camera.
 ## hand = wrist, foot = ankle (0.16 above the floor when standing), elbow = bend direction,
 ## knee = yaw the knee points to (follows toe.y unless given), spin = turns the whole body,
-## grip = 1 for a fist.
+## grip = 1 for a fist, open = 1 for shoulders drawn back (chest out).
 ## Poses were measured from the 2D sprites laid over a meter grid.
 
 const BASE := {
@@ -15,7 +15,7 @@ const BASE := {
 	"elbowR": Vector3(-1, .1, .6), "elbowL": Vector3(-1, .1, -.6),
 	"palmR": Vector3(190, 20, 0), "palmL": Vector3(190, 20, 0),
 	"footR": Vector3(-.1, .16, .1), "footL": Vector3(.06, .16, -.08),
-	"toeR": Vector3(0, 24, 0), "toeL": Vector3(0, 24, 0), "kneeR": 24.0, "kneeL": 24.0, "gripR": 0.0, "gripL": 0.0, "spin": 0.0,
+	"toeR": Vector3(0, 24, 0), "toeL": Vector3(0, 24, 0), "kneeR": 24.0, "kneeL": 24.0, "gripR": 0.0, "gripL": 0.0, "spin": 0.0, "open": 0.0,
 }
 
 static func pose(changes: Dictionary, base := BASE) -> Dictionary:
@@ -119,11 +119,16 @@ static func idle(time: float) -> Dictionary:
 	return pose({"hip": BASE.hip + Vector3(0, -.006 + .006 * b, 0), "chest": BASE.chest + Vector3(1.5 * b, 0, 0),
 		"handR": BASE.handR + Vector3(0, .008 * b, 0), "handL": BASE.handL + Vector3(0, .008 * b, 0)})
 
-## One gait, two directions. Forward: an upright strut. Back: the legs turn around and walk
-## away while the head keeps watching the opponent (as in the sprite).
-const WALK := {"cycle": 1.3, "way": 1.0, "legs": 14.0, "pelvis": 26.0, "waist": 28.0, "chest": 32.0, "head": 26.0, "lean": 3.0, "lane": .05, "hip": .846, "arm": 30.0, "start": .46}
-const WALK_BACK := {"cycle": 1.16, "way": -1.0, "legs": 154.0, "pelvis": 136.0, "waist": 108.0, "chest": 88.0, "head": 38.0, "lean": -2.0, "lane": -.045, "hip": .846, "arm": 20.0, "start": .46}
-const STANCE := 0.5          # part of the cycle a foot is on the ground
+## One gait, two directions, measured from the sprites. Forward: the hips lead and the upper
+## body leans back. Back: hips and chest face the camera, the legs walk away, the head keeps
+## watching the opponent.
+const WALK := {"cycle": 1.22, "way": 1.0, "legs": 16.0, "lane": .02, "hip": Vector3(.065, .876, 0), "feet": .005,
+	"pelvis": Vector3(-12, 42, 0), "waist": Vector3(-17, 40, 0), "chest": Vector3(-5, 36, 0), "head": Vector3(5, 26, 0), "open": .6,
+	"twist": 12.0, "sway": 10.0, "start": .46}
+const WALK_BACK := {"cycle": 1.22, "way": -1.0, "legs": 152.0, "lane": -.02, "hip": Vector3(-.03, .876, 0), "feet": -.005,
+	"pelvis": Vector3(-6, 114, 0), "waist": Vector3(-10, 92, 0), "chest": Vector3(-14, 76, 0), "head": Vector3(4, 40, 0), "open": 1.0,
+	"twist": 9.0, "sway": 8.0, "start": .46}
+const STANCE := 0.5           # part of the cycle a foot is on the ground
 const HEEL := Vector2(-.08, -.16)
 const BALL := Vector2(.12, -.16)
 const TOE := Vector2(.2, -.15)
@@ -133,19 +138,24 @@ const TOE := Vector2(.2, -.15)
 static func _step(ph: float, cycle: float) -> Vector3:
 	if ph < STANCE:
 		var t := ph / STANCE
-		var at := (STANCE * .5 - ph) * cycle + .03
-		var pitch := -20.0 * (1.0 - smoothstep(0.0, .22, t)) + 42.0 * pow(maxf(0.0, (t - .55) / .45), 1.6)
+		var at := (STANCE * .5 - ph) * cycle
+		var pitch := -16.0 * (1.0 - smoothstep(0.0, .22, t)) + 14.0 * pow(maxf(0.0, (t - .55) / .45), 1.6)
 		var pivot := HEEL if pitch < 0.0 else BALL
 		var ankle := Vector2(at + pivot.x, 0) - pivot.rotated(-deg_to_rad(pitch))
-		return Vector3(ankle.x, maxf(ankle.y, -TOE.rotated(-deg_to_rad(pitch)).y), pitch)
+		return Vector3(ankle.x, maxf(ankle.y, _clear(pitch)), pitch)
+	# Swing: the shin trails until the knees have passed each other, then the leg reaches out.
 	var off := _step(STANCE - .0001, cycle)
 	var land := _step(0.0, cycle)
 	var s := (ph - STANCE) / (1.0 - STANCE)
-	var slope := -cycle * (1.0 - STANCE) * .55
-	var x := _hermite(off.x, land.x, slope, slope, s)
-	var y := lerpf(off.y, land.y, smoothstep(0.0, 1.0, s)) + .075 * sin(PI * pow(s, .8))
-	var pitch2 := lerpf(off.z + 14.0 * sin(PI * minf(s * 2.0, 1.0)), land.z, smoothstep(.15, .85, s))
-	return Vector3(x, y, pitch2)
+	var speed := cycle * (1.0 - STANCE)
+	var x := _hermite(off.x, land.x, -speed * .9, -speed * .25, pow(s, 1.5))
+	var pitch2 := lerpf(off.z + 42.0 * sin(PI * minf(s * 1.1, 1.0)), land.z, smoothstep(.4, .95, s))
+	var y := lerpf(off.y, land.y, smoothstep(0.0, 1.0, s)) + .1 * sin(PI * pow(s, .8))
+	return Vector3(x, maxf(y, _clear(pitch2) + .012 * sin(PI * s)), pitch2)
+
+## Lowest ankle height that keeps the sole above the floor.
+static func _clear(pitch: float) -> float:
+	return -TOE.rotated(-deg_to_rad(pitch)).y
 
 static func _hermite(a: float, b: float, ma: float, mb: float, t: float) -> float:
 	var t2 := t * t
@@ -157,32 +167,39 @@ static func walk(walked: float, g: Dictionary) -> Dictionary:
 	var phase: float = g.start + walked / g.cycle
 	var way: float = g.way
 	var swing := cos(phase * TAU)              # +1 = right foot in front
-	var weight := sin((phase + .03) * TAU)     # +1 = standing on the right foot
-	var bounce := -cos((phase - .04) * TAU * 2.0)
+	var weight := sin((phase - .02) * TAU)     # +1 = standing on the right foot
+	var bounce := -cos((phase - .02) * TAU * 2.0)
+	# The hip over the standing leg rises and pushes out; the shoulders tilt the other way.
 	var p := pose({
-		"hip": Vector3(.012 * way, g.hip + .018 * bounce, .018 * weight),
-		"pelvis": Vector3(2.0, g.pelvis - 9.0 * swing, 6.0 * weight),
-		"waist": Vector3(g.lean, g.waist - 2.0 * swing, -2.0 * weight),
-		"chest": Vector3(g.lean + 1.5 * bounce, g.chest + 8.0 * swing, -4.0 * weight),
-		"head": Vector3(2.0 - 1.0 * bounce, g.head, 0)})
+		"hip": g.hip + Vector3(0, .009 * bounce, 0) + turned(Vector3(0, 0, .022 * weight), g.pelvis.y),
+		"pelvis": g.pelvis + Vector3(0, -g.twist * swing, -g.sway * weight),
+		"waist": g.waist + Vector3(0, -g.twist * .2 * swing, g.sway * .4 * weight),
+		"chest": g.chest + Vector3(1.0 * bounce, g.twist * .7 * swing, g.sway * .5 * weight),
+		"head": g.head + Vector3(-1.0 * bounce, 0, 0), "open": g.open})
+	var front := turned(Vector3(1, 0, 0), p.chest.y)
+	var right := turned(Vector3(0, 0, 1), p.chest.y)
+	var neck: Vector3 = p.hip + Mannequin.turn(p.waist.x, p.waist.y).y * .18 + Mannequin.turn(p.chest.x, p.chest.y).y * .195
 	for side in ["R", "L"]:
 		var sign_ := 1.0 if side == "R" else -1.0
 		var step := _step(fposmod(phase + (0.0 if side == "R" else .5), 1.0), g.cycle)
-		var socket := turned(Vector3(0, 0, sign_ * .085), g.pelvis).x   # the hips are turned: keep both steps equal
-		p["foot" + side] = Vector3(step.x * way + socket * .7, step.y, sign_ * g.lane)
+		var socket := turned(Vector3(0, 0, sign_ * .085), g.pelvis.y).x   # the hips are turned: keep both steps equal
+		p["foot" + side] = Vector3(g.feet + step.x * way + socket * .7, step.y, sign_ * g.lane)
 		p["toe" + side] = Vector3(step.z, g.legs, 0)
 		p["knee" + side] = g.legs
 		# The arm swings against its own leg, a little late; the hand trails behind the forearm.
-		var a: float = g.arm * -sign_ * cos((phase - .05) * TAU) + 4.0
-		var late: float = g.arm * -sign_ * cos((phase - .12) * TAU) + 4.0
-		var right := turned(Vector3(0, 0, 1), p.chest.y)
-		var front := turned(Vector3(1, 0, 0), p.chest.y)
-		var shoulder: Vector3 = p.hip + Vector3(0, .37, 0) + right * .135 * sign_
-		var along_ := Vector3(way, 0, 0)
-		var r := deg_to_rad(a)
-		p["hand" + side] = shoulder + along_ * sin(r) * .48 + Vector3(0, -cos(r) * .48, 0) + right * sign_ * .07
-		p["elbow" + side] = -front * .8 + right * sign_ * .7 - along_ * .4
-		p["palm" + side] = Vector3(184.0 - way * late * 1.1, 24.0 * sign_, 0)
+		var a := -sign_ * cos((phase - .05) * TAU)
+		var late := -sign_ * cos((phase - .12) * TAU)
+		var shoulder := neck + right * .135 * sign_
+		if way > 0.0:
+			var r := deg_to_rad(10.0 + 32.0 * a)
+			p["hand" + side] = shoulder + Vector3(sin(r) * .44, -cos(r) * .44, sign_ * .15)
+			p["elbow" + side] = Vector3(-1, -.1, .45 * sign_)
+			p["palm" + side] = Vector3(160.0 - 34.0 * late, 20.0 * sign_, 8.0 * sign_)
+		else:
+			# Held out at both sides of the body, so neither arm slips behind it.
+			p["hand" + side] = shoulder + right * sign_ * (.235 + .015 * a) + front * (.14 + .06 * a) + Vector3(way * .05 * a, -.385 + .02 * absf(a), 0)
+			p["elbow" + side] = right * sign_ * .3 - front
+			p["palm" + side] = Vector3(176.0 - 16.0 * late, p.chest.y + 62.0 * sign_, 12.0 * sign_)
 	return p
 
 static func turned(v: Vector3, yaw: float) -> Vector3:
