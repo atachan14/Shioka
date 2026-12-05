@@ -130,9 +130,9 @@ const WALK_BACK := {"cycle": 1.32, "way": -1.0, "legs": 154.0, "lane": -.02, "hi
 	"pelvis": Vector3(-4, 124, 0), "waist": Vector3(-6, 114, 0), "chest": Vector3(-8, 105, 0), "head": Vector3(3, 60, 0), "open": .8,
 	"twist": 9.0, "sway": 7.0, "start": .46}
 const STANCE := 0.5           # part of the cycle a foot is on the ground
-const HEEL := Vector2(-.08, -.16)
-const BALL := Vector2(.12, -.16)
-const TOE := Vector2(.2, -.15)
+const HEEL := Vector2(-.068, -.16)
+const BALL := Vector2(.1, -.16)
+const TOE := Vector2(.168, -.15)
 
 ## Ankle (along the walking direction, height) and foot pitch. While the foot is down it moves
 ## exactly as fast as the ground: it lands on the heel, lies flat, then rolls off the ball.
@@ -179,7 +179,7 @@ static func walk(walked: float, g: Dictionary) -> Dictionary:
 		"head": g.head + Vector3(-1.0 * bounce, 0, 0), "open": g.open, "straight": 1.0})
 	var front := turned(Vector3(1, 0, 0), p.chest.y)
 	var right := turned(Vector3(0, 0, 1), p.chest.y)
-	var neck: Vector3 = p.hip + Mannequin.turn(p.waist.x, p.waist.y).y * .18 + Mannequin.turn(p.chest.x, p.chest.y).y * .195
+	var neck: Vector3 = p.hip + Mannequin.turn(p.waist.x, p.waist.y).y * .18 + Mannequin.turn(p.chest.x, p.chest.y).y * .19
 	for side in ["R", "L"]:
 		var sign_ := 1.0 if side == "R" else -1.0
 		var step := _step(fposmod(phase + (0.0 if side == "R" else .5), 1.0), g.cycle)
@@ -190,18 +190,18 @@ static func walk(walked: float, g: Dictionary) -> Dictionary:
 		# The arm swings against its own leg, a little late; the hand trails behind the forearm.
 		var a := -sign_ * cos((phase - .05) * TAU)
 		var late := -sign_ * cos((phase - .12) * TAU)
-		var shoulder := neck + right * .135 * sign_
+		var shoulder := neck + right * Mannequin.SHOULDER * sign_
 		var reach: Vector3   # shoulder -> wrist
 		if way > 0.0:
 			var r := deg_to_rad(8.0 + 34.0 * a)
-			reach = Vector3(sin(r) * .46, -cos(r) * .46, sign_ * .15)
+			reach = Vector3(sin(r) * .385, -cos(r) * .385, sign_ * .14)
 			p["palm" + side] = Vector3(174.0 - 36.0 * late, 20.0 * sign_, 8.0 * sign_)
 		else:
 			# The sprite shows one end of this swing: right arm ahead, left arm behind. Both
 			# hands pass on the camera side of the hips.
 			var x := -.13 - .07 * a if side == "R" else .09 - .11 * a
 			var z := .15 if side == "R" else .2 + .07 * a
-			reach = Vector3(x, -sqrt(.48 * .48 - x * x - z * z), z)
+			reach = Vector3(x, -sqrt(.41 * .41 - x * x - z * z), z)
 			var x_late := -.13 - .07 * late if side == "R" else .09 - .11 * late
 			p["palm" + side] = Vector3(180.0 - rad_to_deg(atan2(x_late, .4)), 35.0 * sign_, 0)
 		p["hand" + side] = shoulder + reach

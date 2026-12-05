@@ -6,10 +6,11 @@ extends Node3D
 
 const THIGH := 0.36
 const SHIN := 0.34
-const UPPER_ARM := 0.25
-const FOREARM := 0.24
+const UPPER_ARM := 0.21
+const FOREARM := 0.205
 const SPINE := 0.18      # hip -> waist
 const CHEST := 0.23      # waist -> shoulders
+const SHOULDER := 0.112   # half the distance between the shoulder joints
 const HAIR_NODES := 6
 const HAIR_SEGMENT := 0.085
 
@@ -158,58 +159,58 @@ func _build() -> void:
 	_add(pelvis, _sphere(0.1), black, Vector3(0, -0.01, 0), Vector3(1.0, .85, 1.25))
 	_add(pelvis, _sphere(0.085), white, Vector3(-0.03, 0.04, 0), Vector3(1.1, .7, 1.5))
 	var waist := _group("waist")
-	_limb(waist, 0.075, 0.07, SPINE, navy)
+	_limb(waist, 0.06, 0.056, SPINE, navy)
 	# Dark front line and collar stone, as on the sprites: they show which way the body faces.
-	_add(waist, _sphere(0.05), black, Vector3(0.043, 0.09, 0), Vector3(.75, 2.0, .5))
+	_add(waist, _sphere(0.05), black, Vector3(0.026, 0.09, 0), Vector3(.75, 2.0, .45))
 	var chest := _group("chest")
 	# Flat chest: the character's gender is deliberately unknown.
-	_add(chest, _sphere(0.1), navy, Vector3(0, 0.06, 0), Vector3(.76, 1.0, 1.08))
-	_add(chest, _sphere(0.11), white, Vector3(0, 0.145, 0), Vector3(.72, .86, 1.2))
-	_add(chest, _sphere(0.05), black, Vector3(0.046, 0.035, 0), Vector3(.78, 1.7, .5))
-	_add(chest, _sphere(0.05), black, Vector3(0.045, 0.165, 0), Vector3(.85, .55, 1.0))
-	_add(chest, _sphere(0.014), cyan, Vector3(0.09, 0.17, 0))
+	_add(chest, _sphere(0.1), navy, Vector3(0, 0.06, 0), Vector3(.66, 1.0, .88))
+	_add(chest, _sphere(0.1), white, Vector3(0, 0.145, 0), Vector3(.7, .85, 1.05))
+	_add(chest, _sphere(0.05), black, Vector3(0.037, 0.035, 0), Vector3(.78, 1.7, .45))
+	_add(chest, _sphere(0.05), black, Vector3(0.035, 0.165, 0), Vector3(.8, .5, .9))
+	_add(chest, _sphere(0.014), cyan, Vector3(0.076, 0.17, 0))
 	_limb(chest, 0.035, 0.03, 0.1, black, CHEST)
 
 	var head := _group("head")  # origin = head center
-	_add(head, _sphere(0.095), skin, Vector3(0.015, 0, 0), Vector3(1, 1.12, .92))
-	_add(head, _sphere(0.108), hair, Vector3(-0.022, 0.018, 0), Vector3(1, 1.1, 1.0))
-	_add(head, _sphere(0.112), navy, Vector3(-0.022, 0.055, 0), Vector3(1.0, .85, 1.0))
+	_add(head, _sphere(0.086), skin, Vector3(0.014, 0, 0), Vector3(1, 1.12, .92))
+	_add(head, _sphere(0.097), hair, Vector3(-0.02, 0.016, 0), Vector3(1, 1.1, 1.0))
+	_add(head, _sphere(0.101), navy, Vector3(-0.02, 0.05, 0), Vector3(1.0, .85, 1.0))
 	for z in [-1.0, 1.0]:
-		_add(head, _sphere(0.02), _material(RED), Vector3(0.094, 0.0, 0.042 * z), Vector3(.5, 1.25, .8))
-		_add(head, _extrude(PackedVector2Array([Vector2(.06, .09), Vector2(.112, .05), Vector2(.085, -.02), Vector2(.05, .02), Vector2(.03, -.09), Vector2(-.02, -.12), Vector2(-.03, .06)]), 0.008), hair, Vector3(0, 0, 0.088 * z))
-		var bun := Vector3(-0.12, 0.125, 0.15 * z)
-		_add(head, _sphere(0.145), _material(NAVY, WHITE, 0.01, 0.01), bun, Vector3.ONE, Vector3(20 * z, 0, 28))
-		_add(head, _sphere(0.03), cyan, bun + Vector3(.06, .04, .125 * z), Vector3(1, 1, .35))
+		_add(head, _sphere(0.02), _material(RED), Vector3(0.085, 0.0, 0.038 * z), Vector3(.5, 1.25, .8))
+		_add(head, _extrude(PackedVector2Array([Vector2(.06, .09), Vector2(.112, .05), Vector2(.085, -.02), Vector2(.05, .02), Vector2(.03, -.09), Vector2(-.02, -.12), Vector2(-.03, .06)]), 0.008), hair, Vector3(-.004, 0, 0.079 * z), Vector3(.9, .9, .9))
+		var bun := Vector3(-0.1, 0.112, 0.125 * z)
+		_add(head, _sphere(0.112), _material(NAVY, WHITE, 0.01, 0.01), bun, Vector3.ONE, Vector3(20 * z, 0, 28))
+		_add(head, _sphere(0.024), cyan, bun + Vector3(.046, .031, .097 * z), Vector3(1, 1, .35))
 
 	for side in ["R", "L"]:
 		var z := 1.0 if side == "R" else -1.0
 		var upper := _group("upper_arm" + side)
-		_add(upper, _sphere(0.06), white)
-		_limb(upper, 0.038, 0.034, UPPER_ARM, white)
+		_add(upper, _sphere(0.05), white)
+		_limb(upper, 0.034, 0.031, UPPER_ARM, white)
 		var fore := _group("forearm" + side)
-		_add(fore, _sphere(0.04), black)
-		_limb(fore, 0.044, 0.036, FOREARM, _material(WHITE, NAVY, -0.02, 0.01))
-		_add(fore, _sphere(0.02), cyan, Vector3(0, FOREARM - .03, .036 * z), Vector3(1, 1, .5))
+		_add(fore, _sphere(0.036), black)
+		_limb(fore, 0.041, 0.032, FOREARM, _material(WHITE, NAVY, -0.02, 0.01))
+		_add(fore, _sphere(0.02), cyan, Vector3(0, FOREARM - .03, .032 * z), Vector3(1, 1, .5))
 		var hand := _group("hand" + side)  # +Y = fingers, +X = palm
 		_add(hand, _sphere(0.038), white)
 		_add(hand, _extrude(PackedVector2Array([Vector2(-.018, .02), Vector2(.018, .02), Vector2(.02, .09), Vector2(.012, .165), Vector2(-.006, .165), Vector2(-.018, .09)]), 0.036), black)
 		_add(hand, _extrude(PackedVector2Array([Vector2(0, .03), Vector2(.03, .05), Vector2(.045, .1), Vector2(.03, .105), Vector2(.0, .07)]), 0.011), black, Vector3(0, 0, -.034 * z))
 		var thigh := _group("thigh" + side)  # +Y = toward the knee
-		_limb(thigh, 0.088, 0.055, THIGH, white)
+		_limb(thigh, 0.08, 0.052, THIGH, white)
 		_limb(thigh, 0.07, 0.061, 0.07, black, THIGH - 0.12)
 		var ball := _group("ball" + side)
-		_add(ball, _sphere(0.155), _material(NAVY, BEIGE, -0.02, 0.07), Vector3.ZERO, Vector3(1, 1, .8))
-		_add(ball, _sphere(0.034), cyan, Vector3(-.03, -.05, .112 * z), Vector3(1, 1, .4))
-		_add(ball, _extrude(PackedVector2Array([Vector2(.085, .1), Vector2(.1, .1), Vector2(.12, .03), Vector2(.11, -.04), Vector2(.09, -.09), Vector2(.075, -.09), Vector2(.095, -.04), Vector2(.105, .03)]), 0.012), cyan, Vector3(0, 0, .07 * z))
+		_add(ball, _sphere(0.14), _material(NAVY, BEIGE, -0.02, 0.07), Vector3.ZERO, Vector3(1, 1, .8))
+		_add(ball, _sphere(0.034), cyan, Vector3(-.03, -.045, .101 * z), Vector3(1, 1, .4))
+		_add(ball, _extrude(PackedVector2Array([Vector2(.085, .1), Vector2(.1, .1), Vector2(.12, .03), Vector2(.11, -.04), Vector2(.09, -.09), Vector2(.075, -.09), Vector2(.095, -.04), Vector2(.105, .03)]), 0.012), cyan, Vector3(-.004, 0, .064 * z), Vector3(.9, .9, 1))
 		var shin := _group("shin" + side)
 		_add(shin, _sphere(0.058), navy)
-		_limb(shin, 0.062, 0.066, 0.05, white, 0.0)
-		_limb(shin, 0.062, 0.04, SHIN - .05, _material(CYAN, NAVY, .07, .04), 0.05)
-		_limb(shin, 0.055, 0.052, 0.045, white, SHIN - 0.05)
+		_limb(shin, 0.058, 0.062, 0.05, white, 0.0)
+		_limb(shin, 0.058, 0.038, SHIN - .07, _material(CYAN, NAVY, .07, .04), 0.05)
+		_limb(shin, 0.048, 0.044, 0.05, white, SHIN - 0.05)
 		var foot := _group("foot" + side)  # origin = ankle; the sole is 0.16 below
-		_add(foot, _extrude(PackedVector2Array([Vector2(-.055, .02), Vector2(-.085, -.05), Vector2(-.072, -.16), Vector2(-.025, -.16), Vector2(-.015, -.085), Vector2(.03, -.125), Vector2(.07, -.16), Vector2(.17, -.16), Vector2(.215, -.148), Vector2(.2, -.125), Vector2(.11, -.07), Vector2(.05, .02)]), 0.04), white)
+		_add(foot, _extrude(PackedVector2Array([Vector2(-.055, .02), Vector2(-.085, -.05), Vector2(-.072, -.16), Vector2(-.025, -.16), Vector2(-.015, -.085), Vector2(.03, -.125), Vector2(.07, -.16), Vector2(.17, -.16), Vector2(.215, -.148), Vector2(.2, -.125), Vector2(.11, -.07), Vector2(.05, .02)]), 0.04), white, Vector3(-.004, 0, 0), Vector3(.85, 1, .88))
 
-	for spec in [Vector3(-.13, .02, .16), Vector3(-.08, .0, .14), Vector3(-.13, .02, -.16), Vector3(-.08, .0, -.14)]:
+	for spec in [Vector3(-.11, .03, .135), Vector3(-.065, .015, .118), Vector3(-.11, .03, -.135), Vector3(-.065, .015, -.118)]:
 		var mesh := MeshInstance3D.new()
 		mesh.mesh = ImmediateMesh.new()
 		var m := StandardMaterial3D.new()
@@ -267,11 +268,11 @@ func apply_pose(p: Dictionary) -> void:
 	var ribs := hip + waist.y * SPINE * long
 	_place("chest", ribs, chest, long)
 	var neck := ribs + chest.y * CHEST * long
-	var skull := neck + chest.y * 0.06 + head.y * 0.09
+	var skull := neck + chest.y * 0.045 + head.y * 0.082
 	_place("head", skull, head)
 	for side in ["R", "L"]:
 		var z := 1.0 if side == "R" else -1.0
-		var shoulder := ribs + chest * Vector3(-0.035 * p.open, CHEST * long - 0.035, 0.135 * z)
+		var shoulder := ribs + chest * Vector3(-0.035 * p.open, CHEST * long - 0.04, SHOULDER * z)
 		var arm := solve(shoulder, p["hand" + side], UPPER_ARM, FOREARM, p["elbow" + side], p.straight)
 		_place("upper_arm" + side, shoulder, along(arm[0] - shoulder, chest.x), arm[2])
 		_place("forearm" + side, arm[0], along(arm[1] - arm[0], chest.x), arm[2])
