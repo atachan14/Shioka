@@ -80,7 +80,7 @@ static func _5hp_return() -> Dictionary:
 ## Keys: [frame, pose, curve into this key]. Frames are the move's own frames (strike = 13).
 static func keys_5hp() -> Array:
 	return [
-		[0.0, blend(BASE, _5hp_gather(), 0.35), "linear"],
+		[0.0, blend(idle(0.0), _5hp_gather(), 0.35), "linear"],
 		[2.0, _5hp_gather(), "linear"],
 		[5.0, _5hp_windup(), "out"],
 		[12.0, _5hp_windup_deep(), "linear"],
@@ -88,7 +88,7 @@ static func keys_5hp() -> Array:
 		[17.0, _5hp_strike(), "out"],
 		[25.0, pose({"hip": Vector3(.11, .84, 0), "chest": Vector3(83, 6, 0)}, _5hp_strike()), "linear"],
 		[33.0, _5hp_return(), "smooth"],
-		[40.0, BASE, "smooth"],
+		[40.0, idle(0.0), "smooth"],
 	]
 
 # ---------------------------------------------------------------- 6LP (one-handed palm push)
@@ -111,11 +111,11 @@ static func _6lp_impact() -> Dictionary:
 ## Frames: startup 9 (hit on 9), active 4, recovery 16 = 29.
 static func keys_6lp() -> Array:
 	return [
-		[0.0, BASE, "linear"],
+		[0.0, idle(0.0), "linear"],
 		[9.0, _6lp_impact(), "out"],
 		[13.0, _6lp_strike(), "out"],
 		[19.0, pose({"hip": Vector3(.07, .84, 0), "handL": Vector3(.6, 1.15, .0)}, _6lp_strike()), "linear"],
-		[29.0, BASE, "smooth"],
+		[29.0, idle(0.0), "smooth"],
 	]
 
 static var _cache := {}
@@ -142,10 +142,20 @@ static func attack(command: int, frame: float) -> Dictionary:
 	return sample(_cache[command], frame)
 
 # ---------------------------------------------------------------- standing, walking, dashing
+## The neutral stance, fitted to the Neutral sprite: turned further toward the camera than BASE,
+## upright with the chest out, face at three quarters, hands clasped behind the back on the hip pods.
+## Moves start and end here; BASE stays the reference the other poses were measured against.
+static func stance() -> Dictionary:
+	return pose({
+		"pelvis": Vector3(-4, 42, 0), "waist": Vector3(2, 44, 0), "chest": Vector3(10, 46, 0), "head": Vector3(4, 36, 0),
+		"handR": Vector3(-.22, .97, .08), "handL": Vector3(-.12, .98, -.12),
+		"elbowR": Vector3(-.2, -1, .5), "elbowL": Vector3(-.2, -1, -.5), "open": .4, "straight": .4})
+
 static func idle(time: float) -> Dictionary:
 	var b := sin(time * TAU / 2.4)
-	return pose({"hip": BASE.hip + Vector3(0, -.006 + .006 * b, 0), "chest": BASE.chest + Vector3(1.5 * b, 0, 0),
-		"handR": BASE.handR + Vector3(0, .008 * b, 0), "handL": BASE.handL + Vector3(0, .008 * b, 0)})
+	var s := stance()
+	return pose({"hip": s.hip + Vector3(0, -.006 + .006 * b, 0), "chest": s.chest + Vector3(1.5 * b, 0, 0),
+		"handR": s.handR + Vector3(0, .008 * b, 0), "handL": s.handL + Vector3(0, .008 * b, 0)}, s)
 
 ## One gait, two directions, measured from the sprites. Forward: an upright body with a
 ## lowered face. Back: hips, chest and face are turned away from the opponent in steps, the

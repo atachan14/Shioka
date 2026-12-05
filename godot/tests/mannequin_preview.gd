@@ -2,7 +2,7 @@ extends Node
 ## Windowed helper (not headless): renders the 3D mannequin's 5HP, one PNG per frame, and one
 ## PNG per action pose (pose_*.png, 400 px per meter, root 500 px from the left), and both
 ## walks frame by frame (walk0_* forward, walk1_* back). Run:
-##   Godot_v4.7.2-stable_win64_console.exe --path godot res://tests/mannequin_preview.tscn -- <out_dir> [6LP]
+##   Godot_v4.7.2-stable_win64_console.exe --path godot res://tests/mannequin_preview.tscn -- <out_dir> [6LP | Idle]
 ## Frames: idle for 20, the move's 40, idle for 20. 560 px per meter, floor 100 px above the bottom.
 
 func _ready() -> void:
@@ -24,6 +24,15 @@ func _ready() -> void:
 	body.apply_pose(MannequinMotions.idle(0.0))
 	body.reset_hair()
 	var args := OS.get_cmdline_user_args()
+	if args.size() > 1 and args[1] == "Idle":
+		# Only the stance: idle.png at time 0.
+		body.apply_pose(MannequinMotions.idle(0.0))
+		body.reset_hair()
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		vp.get_texture().get_image().save_png(out.path_join("idle.png"))
+		get_tree().quit()
+		return
 	if args.size() > 1 and args[1] == "6LP":
 		# Only 6LP: idle for 10, the move's 29 frames (m00..m28), idle for 10.
 		for i in 49:
