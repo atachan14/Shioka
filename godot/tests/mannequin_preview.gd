@@ -49,6 +49,12 @@ func _ready() -> void:
 			"4_knees_in": M.pose({"hip": Vector3(.13, .8, 0), "handL": Vector3(.8, 1.15, .0), "handR": Vector3(-.2, .87, .06),
 				"footL": Vector3(.34, .16, -.02), "footR": Vector3(-.16, .16, .03), "toeL": Vector3(0, 100, 0), "toeR": Vector3(0, 80, 0),
 				"kneeL": 130.0, "kneeR": 50.0, "straight": 0.0}, reach),
+			# Batting footwork: the front foot closed (toe toward the camera, knee a little in, leg firm),
+			# the back foot pivoted onto its toes with the knee driven in toward the front.
+			"7_bat": M.pose({"footL": Vector3(.34, .16, -.02), "toeL": Vector3(0, 75, 0), "kneeL": 95.0,
+				"footR": Vector3(-.16, .19, .04), "toeR": Vector3(25, 20, 0), "kneeR": 35.0, "straight": .5}, reach),
+			"8_bat_more": M.pose({"hip": Vector3(.13, .8, 0), "footL": Vector3(.34, .16, -.02), "toeL": Vector3(0, 85, 0), "kneeL": 105.0,
+				"footR": Vector3(-.18, .2, .05), "toeR": Vector3(35, 10, 0), "kneeR": 25.0, "straight": .3}, reach),
 			"5_load_now": M._6lp_load(),
 			"6_load_mild": M.pose({"hip": Vector3(-.04, .84, .02), "pelvis": Vector3(0, 60, 0), "waist": Vector3(2, 80, 0), "chest": Vector3(4, 100, 0), "head": Vector3(6, 22, 0),
 				"handL": Vector3(.04, 1.1, .12), "elbowL": Vector3(-.2, -1, .4), "footL": Vector3(.06, .22, -.05), "kneeL": 50.0}, M._6lp_load()),
