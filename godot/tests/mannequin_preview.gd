@@ -70,6 +70,9 @@ func _ready() -> void:
 		for t in [[75, 60, "t0"], [45, 115, "t1"], [20, 160, "t2"]]:
 			vars["w80_" + t[2]] = M.pose({"toeL": Vector3(0, t[0], 0), "kneeL": float(t[0]) + 15.0,
 				"toeR": Vector3(0, t[1], 0), "kneeR": float(t[1]) - 15.0}, vars["w80"])
+		# 80 cm, the front toe closed (t0), the back toe between t0 and t1.
+		for r in [70, 80, 90, 100]:
+			vars["w80_r%d" % r] = M.pose({"toeR": Vector3(0, r, 0), "kneeR": float(r) - 15.0}, vars["w80_t0"])
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
 			body.reset_hair()
