@@ -66,6 +66,10 @@ func _ready() -> void:
 				"handL": Vector3(.8, 1.18 - drop * .6, .0), "handR": Vector3(-.2, .9 - drop, .06),
 				"footL": Vector3(.14 + w * .4, .16, -.02), "toeL": Vector3(0, 75, 0), "kneeL": 95.0,
 				"footR": Vector3(.14 - w * .6, .16, .04), "toeR": Vector3(0, 60, 0), "kneeR": 45.0, "straight": .5}, reach)
+		# 80 cm, the toes turned from closed (toward the camera) out to level along the screen.
+		for t in [[75, 60, "t0"], [45, 115, "t1"], [20, 160, "t2"]]:
+			vars["w80_" + t[2]] = M.pose({"toeL": Vector3(0, t[0], 0), "kneeL": float(t[0]) + 15.0,
+				"toeR": Vector3(0, t[1], 0), "kneeR": float(t[1]) - 15.0}, vars["w80"])
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
 			body.reset_hair()
