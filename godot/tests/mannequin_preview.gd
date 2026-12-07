@@ -34,45 +34,24 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	if args.size() > 1 and args[1] == "6LPvar":
-		# Trial hit poses for 6LP, one PNG each (var_<name>.png); not used in the game.
+		# Trial 6LP wind-ups next to the hit, one PNG each (var_<name>.png); not used in the game.
+		# Earlier trials (hit stances and feet) are in the git history of this file.
 		var M := MannequinMotions
-		var reach := M.pose({"hip": Vector3(.14, .83, 0), "waist": Vector3(6, 88, 0), "chest": Vector3(12, 90, 0), "head": Vector3(8, 4, 0),
-			"handL": Vector3(.8, 1.18, .0), "handR": Vector3(-.2, .9, .06), "straight": .8}, M._6lp_impact())
+		var load := M.pose({"hip": Vector3(-.14, .8, .02), "pelvis": Vector3(0, 84, 0), "waist": Vector3(-2, 88, 0), "chest": Vector3(-4, 90, 0), "head": Vector3(6, 4, 0),
+			"handL": Vector3(.12, 1.18, .04), "elbowL": Vector3(0, -1, -.3), "palmL": Vector3(10, 0, 0), "handR": Vector3(-.22, .86, .06),
+			"footL": Vector3(.1, .3, -.02), "toeL": Vector3(10, 75, 0), "kneeL": 80.0,
+			"footR": Vector3(-.3, .16, .04), "toeR": Vector3(0, 100, 0), "kneeR": 85.0, "straight": 0.0}, M._6lp_impact())
+		var twist := {"pelvis": Vector3(0, 92, 0), "waist": Vector3(-2, 100, 0), "chest": Vector3(-4, 108, 0), "handL": Vector3(.06, 1.17, .1)}
+		var low := {"hip": Vector3(-.14, .74, .02), "footL": Vector3(.1, .36, -.02), "handL": Vector3(.12, 1.12, .04)}
 		var vars := {
-			"0_now": M._6lp_impact(),
-			"1_straight": M.pose({"footL": Vector3(.34, .16, -.03), "footR": Vector3(-.16, .16, .05)}, reach),
-			"2_low": M.pose({"hip": Vector3(.13, .74, 0), "handL": Vector3(.8, 1.1, .0), "handR": Vector3(-.2, .82, .06),
-				"footL": Vector3(.38, .16, -.04), "footR": Vector3(-.2, .16, .06), "straight": 0.0}, reach),
-			"3_knees_out": M.pose({"hip": Vector3(.12, .76, 0), "handL": Vector3(.8, 1.12, .0), "handR": Vector3(-.2, .84, .06),
-				"footL": Vector3(.3, .16, .02), "footR": Vector3(-.14, .16, .02), "toeL": Vector3(0, 10, 0), "toeR": Vector3(0, 170, 0),
-				"kneeL": 0.0, "kneeR": 180.0, "straight": 0.0}, reach),
-			"4_knees_in": M.pose({"hip": Vector3(.13, .8, 0), "handL": Vector3(.8, 1.15, .0), "handR": Vector3(-.2, .87, .06),
-				"footL": Vector3(.34, .16, -.02), "footR": Vector3(-.16, .16, .03), "toeL": Vector3(0, 100, 0), "toeR": Vector3(0, 80, 0),
-				"kneeL": 130.0, "kneeR": 50.0, "straight": 0.0}, reach),
-			# Batting footwork: the front foot closed (toe toward the camera, knee a little in, leg firm),
-			# the back foot pivoted onto its toes with the knee driven in toward the front.
-			"7_bat": M.pose({"footL": Vector3(.34, .16, -.02), "toeL": Vector3(0, 75, 0), "kneeL": 95.0,
-				"footR": Vector3(-.16, .19, .04), "toeR": Vector3(25, 20, 0), "kneeR": 35.0, "straight": .5}, reach),
-			"8_bat_more": M.pose({"hip": Vector3(.13, .8, 0), "footL": Vector3(.34, .16, -.02), "toeL": Vector3(0, 85, 0), "kneeL": 105.0,
-				"footR": Vector3(-.18, .2, .05), "toeR": Vector3(35, 10, 0), "kneeR": 25.0, "straight": .3}, reach),
-			"5_load_now": M._6lp_load(),
-			"6_load_mild": M.pose({"hip": Vector3(-.04, .84, .02), "pelvis": Vector3(0, 60, 0), "waist": Vector3(2, 80, 0), "chest": Vector3(4, 100, 0), "head": Vector3(6, 22, 0),
-				"handL": Vector3(.04, 1.1, .12), "elbowL": Vector3(-.2, -1, .4), "footL": Vector3(.06, .22, -.05), "kneeL": 50.0}, M._6lp_load()),
+			"0_hit": M._6lp_impact(),
+			"a_flat": load,
+			"b_twist": M.pose(twist, load),
+			"c_low": M.pose(low, load),
+			"d_twist_low": M.pose(twist, M.pose(low, load)),
+			"e_lean_back": M.pose({"hip": Vector3(-.18, .79, .02), "chest": Vector3(-14, 90, 0), "waist": Vector3(-8, 88, 0), "head": Vector3(0, 4, 0)}, load),
 		}
-		# Both feet flat, the front toe closed toward the camera, at several stance widths (heel to heel).
-		for w in [.5, .6, .7, .8]:
-			var drop: float = (w - .5) * .25
-			vars["w%d" % int(w * 100)] = M.pose({"hip": Vector3(.14, .83 - drop, 0),
-				"handL": Vector3(.8, 1.18 - drop * .6, .0), "handR": Vector3(-.2, .9 - drop, .06),
-				"footL": Vector3(.14 + w * .4, .16, -.02), "toeL": Vector3(0, 75, 0), "kneeL": 95.0,
-				"footR": Vector3(.14 - w * .6, .16, .04), "toeR": Vector3(0, 60, 0), "kneeR": 45.0, "straight": .5}, reach)
-		# 80 cm, the toes turned from closed (toward the camera) out to level along the screen.
-		for t in [[75, 60, "t0"], [45, 115, "t1"], [20, 160, "t2"]]:
-			vars["w80_" + t[2]] = M.pose({"toeL": Vector3(0, t[0], 0), "kneeL": float(t[0]) + 15.0,
-				"toeR": Vector3(0, t[1], 0), "kneeR": float(t[1]) - 15.0}, vars["w80"])
-		# 80 cm, the front toe closed (t0), the back toe between t0 and t1.
-		for r in [70, 80, 90, 100]:
-			vars["w80_r%d" % r] = M.pose({"toeR": Vector3(0, r, 0), "kneeR": float(r) - 15.0}, vars["w80_t0"])
+		vars["d_twist_low"]["handL"] = Vector3(.06, 1.11, .1)
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
 			body.reset_hair()

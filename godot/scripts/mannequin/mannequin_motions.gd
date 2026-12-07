@@ -107,18 +107,19 @@ static func _6lp_load() -> Dictionary:
 		"footL": Vector3(.02, .3, -.06), "toeL": Vector3(20, 60, 0), "kneeL": 60.0,
 		"footR": Vector3(-.1, .16, .08), "toeR": Vector3(0, 60, 0)})
 
+## Held push: a wide, low stance (80 cm heel to heel), the front toe closed toward the camera
+## and the back toe turned a little back; the body faces the camera and leans into the arm.
 static func _6lp_strike() -> Dictionary:
 	return pose({
-		"hip": Vector3(.08, .84, 0), "pelvis": Vector3(2, 84, 0), "waist": Vector3(4, 88, 0), "chest": Vector3(6, 90, 0), "head": Vector3(6, 4, 0),
-		"handL": Vector3(.64, 1.17, .0), "elbowL": Vector3(0, -.4, -1), "palmL": Vector3(10, 0, 0),
-		"handR": Vector3(-.15, .9, .04), "elbowR": Vector3(-.5, .0, -1), "palmR": Vector3(190, 90, 0),
-		"footL": Vector3(.25, .16, -.03), "toeL": Vector3(0, 40, 0),
-		"footR": Vector3(-.12, .16, .05), "toeR": Vector3(0, 80, 0)})
+		"hip": Vector3(.14, .755, 0), "pelvis": Vector3(2, 84, 0), "waist": Vector3(6, 88, 0), "chest": Vector3(12, 90, 0), "head": Vector3(8, 4, 0),
+		"handL": Vector3(.76, 1.135, .0), "elbowL": Vector3(0, -.4, -1), "palmL": Vector3(10, 0, 0),
+		"handR": Vector3(-.2, .825, .06), "elbowR": Vector3(-.5, .0, -1), "palmR": Vector3(190, 90, 0),
+		"footL": Vector3(.46, .16, -.02), "toeL": Vector3(0, 75, 0), "kneeL": 90.0,
+		"footR": Vector3(-.34, .16, .04), "toeR": Vector3(0, 100, 0), "kneeR": 85.0, "straight": .4})
 
-## First active frame: the arm and the step stretch a little further.
+## First active frame: the arm stretches a little further.
 static func _6lp_impact() -> Dictionary:
-	return pose({
-		"hip": Vector3(.1, .83, 0), "handL": Vector3(.7, 1.17, .0), "palmL": Vector3(-6, 0, 0), "straight": 0.6}, _6lp_strike())
+	return pose({"handL": Vector3(.8, 1.135, .0), "palmL": Vector3(-6, 0, 0), "straight": .5}, _6lp_strike())
 
 ## Frames: startup 9 (hit on 9), active 4, recovery 16 = 29. "step" holds the previous pose
 ## up to that key and then cuts to it.
