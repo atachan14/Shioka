@@ -33,6 +33,34 @@ func _ready() -> void:
 		vp.get_texture().get_image().save_png(out.path_join("idle.png"))
 		get_tree().quit()
 		return
+	if args.size() > 1 and args[1] == "6LPvar":
+		# Trial hit poses for 6LP, one PNG each (var_<name>.png); not used in the game.
+		var M := MannequinMotions
+		var reach := M.pose({"hip": Vector3(.14, .83, 0), "waist": Vector3(6, 88, 0), "chest": Vector3(12, 90, 0), "head": Vector3(8, 4, 0),
+			"handL": Vector3(.8, 1.18, .0), "handR": Vector3(-.2, .9, .06), "straight": .8}, M._6lp_impact())
+		var vars := {
+			"0_now": M._6lp_impact(),
+			"1_straight": M.pose({"footL": Vector3(.34, .16, -.03), "footR": Vector3(-.16, .16, .05)}, reach),
+			"2_low": M.pose({"hip": Vector3(.13, .74, 0), "handL": Vector3(.8, 1.1, .0), "handR": Vector3(-.2, .82, .06),
+				"footL": Vector3(.38, .16, -.04), "footR": Vector3(-.2, .16, .06), "straight": 0.0}, reach),
+			"3_knees_out": M.pose({"hip": Vector3(.12, .76, 0), "handL": Vector3(.8, 1.12, .0), "handR": Vector3(-.2, .84, .06),
+				"footL": Vector3(.3, .16, .02), "footR": Vector3(-.14, .16, .02), "toeL": Vector3(0, 10, 0), "toeR": Vector3(0, 170, 0),
+				"kneeL": 0.0, "kneeR": 180.0, "straight": 0.0}, reach),
+			"4_knees_in": M.pose({"hip": Vector3(.13, .8, 0), "handL": Vector3(.8, 1.15, .0), "handR": Vector3(-.2, .87, .06),
+				"footL": Vector3(.34, .16, -.02), "footR": Vector3(-.16, .16, .03), "toeL": Vector3(0, 100, 0), "toeR": Vector3(0, 80, 0),
+				"kneeL": 130.0, "kneeR": 50.0, "straight": 0.0}, reach),
+			"5_load_now": M._6lp_load(),
+			"6_load_mild": M.pose({"hip": Vector3(-.04, .84, .02), "pelvis": Vector3(0, 60, 0), "waist": Vector3(2, 80, 0), "chest": Vector3(4, 100, 0), "head": Vector3(6, 22, 0),
+				"handL": Vector3(.04, 1.1, .12), "elbowL": Vector3(-.2, -1, .4), "footL": Vector3(.06, .22, -.05), "kneeL": 50.0}, M._6lp_load()),
+		}
+		for name_: String in vars:
+			body.apply_pose(vars[name_])
+			body.reset_hair()
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			vp.get_texture().get_image().save_png(out.path_join("var_%s.png" % name_))
+		get_tree().quit()
+		return
 	if args.size() > 1 and args[1] == "6LP":
 		# Only 6LP: idle for 10, the move's 29 frames (m00..m28), idle for 10.
 		for i in 49:
