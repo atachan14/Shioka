@@ -59,6 +59,13 @@ func _ready() -> void:
 			"6_load_mild": M.pose({"hip": Vector3(-.04, .84, .02), "pelvis": Vector3(0, 60, 0), "waist": Vector3(2, 80, 0), "chest": Vector3(4, 100, 0), "head": Vector3(6, 22, 0),
 				"handL": Vector3(.04, 1.1, .12), "elbowL": Vector3(-.2, -1, .4), "footL": Vector3(.06, .22, -.05), "kneeL": 50.0}, M._6lp_load()),
 		}
+		# Both feet flat, the front toe closed toward the camera, at several stance widths (heel to heel).
+		for w in [.5, .6, .7, .8]:
+			var drop: float = (w - .5) * .25
+			vars["w%d" % int(w * 100)] = M.pose({"hip": Vector3(.14, .83 - drop, 0),
+				"handL": Vector3(.8, 1.18 - drop * .6, .0), "handR": Vector3(-.2, .9 - drop, .06),
+				"footL": Vector3(.14 + w * .4, .16, -.02), "toeL": Vector3(0, 75, 0), "kneeL": 95.0,
+				"footR": Vector3(.14 - w * .6, .16, .04), "toeR": Vector3(0, 60, 0), "kneeR": 45.0, "straight": .5}, reach)
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
 			body.reset_hair()
