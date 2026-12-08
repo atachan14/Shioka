@@ -52,6 +52,23 @@ func _ready() -> void:
 			"e_lean_back": M.pose({"hip": Vector3(-.18, .79, .02), "chest": Vector3(-14, 90, 0), "waist": Vector3(-8, 88, 0), "head": Vector3(0, 4, 0)}, load),
 		}
 		vars["d_twist_low"]["handL"] = Vector3(.06, 1.11, .1)
+		# Twisted further in than d, with the left hand gone limp: a cat paw (curled, wrist bent down).
+		var d: Dictionary = vars["d_twist_low"]
+		for t in [[120, "f_twist120"], [135, "g_twist135"], [150, "h_twist150"]]:
+			var th: float = deg_to_rad(t[0])
+			var sh := Vector3(-.14 + .112 * sin(th), 1.2, -.112 * cos(th))
+			var fwd := Vector3(cos(th), 0, sin(th))
+			vars[t[1]] = M.pose({"pelvis": Vector3(0, 84 + (t[0] - 90) * .3, 0), "waist": Vector3(-2, 90 + (t[0] - 90) * .6, 0), "chest": Vector3(-4, t[0], 0),
+				"handL": sh + fwd * .17 + Vector3(0, -.1, 0), "elbowL": Vector3(0, -1, 0), "palmL": Vector3(150, t[0] - 90, 0), "gripL": .6}, d)
+		var g: Dictionary = vars["g_twist135"]
+		var th := deg_to_rad(135.0)
+		var sh := Vector3(-.14 + .112 * sin(th), 1.2, -.112 * cos(th))
+		var fwd := Vector3(cos(th), 0, sin(th))
+		var side := Vector3(sin(th), 0, -cos(th))
+		vars["i_arm_elbow_out"] = M.pose({"handL": sh + fwd * .14 + Vector3(0, .02, 0), "elbowL": side + Vector3(0, -.3, 0)}, g)
+		vars["j_arm_low"] = M.pose({"handL": sh + fwd * .16 + Vector3(0, -.24, 0), "elbowL": side * .3 + Vector3(0, -1, 0), "open": -.5}, g)
+		vars["k_arm_elbow_back"] = M.pose({"handL": sh + fwd * .02 + Vector3(0, -.2, 0), "elbowL": -fwd + Vector3(0, -.3, 0)}, g)
+		vars["l_arm_shrug"] = M.pose({"handL": sh + fwd * .12 + Vector3(0, -.04, 0), "elbowL": side * .5 + Vector3(0, -1, 0), "open": -1.0}, g)
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
 			body.reset_hair()
