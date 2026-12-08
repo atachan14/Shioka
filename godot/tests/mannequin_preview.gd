@@ -69,6 +69,16 @@ func _ready() -> void:
 		vars["j_arm_low"] = M.pose({"handL": sh + fwd * .16 + Vector3(0, -.24, 0), "elbowL": side * .3 + Vector3(0, -1, 0), "open": -.5}, g)
 		vars["k_arm_elbow_back"] = M.pose({"handL": sh + fwd * .02 + Vector3(0, -.2, 0), "elbowL": -fwd + Vector3(0, -.3, 0)}, g)
 		vars["l_arm_shrug"] = M.pose({"handL": sh + fwd * .12 + Vector3(0, -.04, 0), "elbowL": side * .5 + Vector3(0, -1, 0), "open": -1.0}, g)
+		# No twist and no "wind-up" feel: the frame between the stance and the hit, the weight on the
+		# back leg, the left foot up and turned in a little, the left arm on its way out (four ideas).
+		var pre := M.pose({"chest": Vector3(0, 90, 0), "waist": Vector3(0, 88, 0), "toeL": Vector3(10, 100, 0), "kneeL": 105.0, "gripL": 0.0}, vars["c_low"])
+		vars["m_stance"] = M.idle(0.0)
+		vars["n_arm_underhand"] = M.pose({"handL": Vector3(.06, .95, .08), "elbowL": Vector3(0, -1, -.5), "palmL": Vector3(170, 0, 0)}, pre)
+		vars["o_arm_chamber"] = M.pose({"handL": Vector3(-.02, 1.03, .1), "elbowL": Vector3(-1, -.3, 0), "palmL": Vector3(10, 0, 0)}, pre)
+		vars["p_arm_still_behind"] = M.pose({"handL": Vector3(-.06, .97, -.14), "elbowL": Vector3(0, -1, -.5), "palmL": Vector3(190, 20, 0),
+			"handR": Vector3(-.22, .96, -.12), "elbowR": Vector3(0, -1, .5), "palmR": Vector3(190, 20, 0)}, pre)
+		vars["q_arm_low_push"] = M.pose({"handL": Vector3(.26, 1.0, .02), "elbowL": Vector3(0, -.4, -1), "palmL": Vector3(20, 0, 0)}, pre)
+		vars["r_hit"] = M._6lp_impact()
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
 			body.reset_hair()
