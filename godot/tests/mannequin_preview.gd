@@ -51,18 +51,23 @@ func _ready() -> void:
 		var vars := {"0_stance": M.idle(0.0)}
 		# [name, extension (+ back), abduction (+ out), forearm pitch from hanging (+ forward), forearm out]
 		var g := [-10, 47, 10, 12]
-		# Hips: the force should not leak forward. The pelvis as at the hit, then the hip joints drawn
-		# in (knees toward each other), then the pelvis past the hit.
-		var hips := {"p0_now": {},
-			"p1_pelvis84": {"pelvis": Vector3(4, 84, 0), "waist": Vector3(4, 84, 0), "chest": Vector3(10, 84, 0)},
-			"p2_84_knees_in": {"pelvis": Vector3(4, 84, 0), "waist": Vector3(4, 84, 0), "chest": Vector3(10, 84, 0), "kneeL": 118.0, "kneeR": 50.0},
-			"p3_pelvis96_in": {"pelvis": Vector3(4, 96, 0), "waist": Vector3(4, 90, 0), "chest": Vector3(10, 86, 0), "kneeL": 118.0, "kneeR": 50.0}}
+		# Hips: the pelvis as at the hit (p1 of baf9755), then tipped forward so the seat goes back, the
+		# thighs turned in from the hip joints (toes in, the knees no closer), then more of both.
+		var p1 := {"pelvis": Vector3(4, 84, 0), "waist": Vector3(4, 84, 0), "chest": Vector3(10, 84, 0)}
+		var hips := {"t0_p1": p1,
+			"t1_seat_back": M.pose({"pelvis": Vector3(16, 84, 0), "waist": Vector3(0, 84, 0), "chest": Vector3(13, 84, 0), "hip": Vector3(.04, .81, .01)}, p1),
+			"t2_seat_toes_in": M.pose({"pelvis": Vector3(16, 84, 0), "waist": Vector3(0, 84, 0), "chest": Vector3(13, 84, 0), "hip": Vector3(.04, .81, .01),
+				"toeL": Vector3(15, 92, 0), "toeR": Vector3(0, 76, 0), "kneeL": 106.0, "kneeR": 56.0}, p1),
+			"t3_more": M.pose({"pelvis": Vector3(24, 84, 0), "waist": Vector3(-4, 84, 0), "chest": Vector3(15, 84, 0), "hip": Vector3(.03, .81, .01),
+				"toeL": Vector3(15, 100, 0), "toeR": Vector3(0, 70, 0), "kneeL": 110.0, "kneeR": 52.0}, p1)}
 		for k: String in hips:
-			vars[k] = _arm_ang(M.pose(hips[k], lead), "L", g[0], g[1], g[2], g[3])
-		# Arms on p1: shoulders lower (less abduction), the elbow drawn back instead, the forearm aimed.
-		var l1 := M.pose(hips["p1_pelvis84"], lead)
-		for a in [["q_low35_back15", 15, 35, 15, -5], ["r_low30_back30", 30, 30, 35, 30], ["s_low38_aim", 5, 38, 50, 45]]:
-			vars[a[0]] = _arm_ang(l1, "L", a[1], a[2], a[3], a[4])
+			vars[k] = _arm_ang(_arm_ang(M.pose(hips[k], lead), "R", 15, 15, -50, -10), "L", g[0], g[1], g[2], g[3])
+		# Arms on t2: g's shoulder angle with a sharper elbow, and the new shrug key dropping both shoulders.
+		var l2 := _arm_ang(M.pose(hips["t2_seat_toes_in"], lead), "R", 15, 15, -50, -10)
+		var drop := _arm_ang(M.pose({"shrugR": -.03, "shrugL": -.03}, M.pose(hips["t2_seat_toes_in"], lead)), "R", 15, 15, -50, -10)
+		vars["v_bend55"] = _arm_ang(l2, "L", -10, 47, 10, -8)
+		vars["w_bend55_drop"] = _arm_ang(drop, "L", -10, 47, 10, -8)
+		vars["x_bend75_drop"] = _arm_ang(drop, "L", -10, 47, 10, -28)
 		vars["z_hit"] = M._6lp_impact()
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
@@ -128,7 +133,7 @@ static func _arm_cf(p: Dictionary, side: String, h: Vector3, pole: Vector3, name
 	var waist := Mannequin.turn(p.waist.x, p.waist.y, p.waist.z)
 	var chest := Mannequin.turn(p.chest.x, p.chest.y, p.chest.z)
 	var ribs: Vector3 = p.hip + waist.y * Mannequin.SPINE * p.spine
-	var sh: Vector3 = ribs + chest * Vector3(-0.035 * p.open, Mannequin.CHEST * p.spine - 0.04, Mannequin.SHOULDER * z)
+	var sh: Vector3 = ribs + chest * Vector3(-0.035 * p.open, Mannequin.CHEST * p.spine - 0.04 + p["shrug" + side], Mannequin.SHOULDER * z)
 	var q := p.duplicate()
 	q["hand" + side] = sh + chest * Vector3(h.x, h.y, h.z * z)
 	q["elbow" + side] = chest * Vector3(pole.x, pole.y, pole.z * z)

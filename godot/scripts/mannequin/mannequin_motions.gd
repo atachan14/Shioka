@@ -6,6 +6,7 @@ class_name MannequinMotions
 ## hand = wrist, foot = ankle (0.16 above the floor when standing), elbow = bend direction,
 ## knee = yaw the knee points to (follows toe.y unless given), spin = turns the whole body,
 ## grip = 1 for a fist, open = 1 for shoulders drawn back (chest out),
+## shrug = how far the shoulder joint is raised (+) or dropped (-), meters along the chest,
 ##   straight = 1 for locked knees and elbows (the limbs shorten a little instead of bending).
 ## Poses were measured from the 2D sprites laid over a meter grid.
 
@@ -17,6 +18,7 @@ const BASE := {
 	"palmR": Vector3(190, 20, 0), "palmL": Vector3(190, 20, 0),
 	"footR": Vector3(-.1, .16, .1), "footL": Vector3(.06, .16, -.08),
 	"toeR": Vector3(0, 24, 0), "toeL": Vector3(0, 24, 0), "kneeR": 24.0, "kneeL": 24.0, "gripR": 0.0, "gripL": 0.0, "spin": 0.0, "open": 0.0, "straight": 0.0,
+	"shrugR": 0.0, "shrugL": 0.0,
 }
 
 static func pose(changes: Dictionary, base := BASE) -> Dictionary:

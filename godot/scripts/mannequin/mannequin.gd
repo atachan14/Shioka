@@ -272,7 +272,7 @@ func apply_pose(p: Dictionary) -> void:
 	_place("head", skull, head)
 	for side in ["R", "L"]:
 		var z := 1.0 if side == "R" else -1.0
-		var shoulder := ribs + chest * Vector3(-0.035 * p.open, CHEST * long - 0.04, SHOULDER * z)
+		var shoulder := ribs + chest * Vector3(-0.035 * p.open, CHEST * long - 0.04 + p["shrug" + side], SHOULDER * z)
 		var arm := solve(shoulder, p["hand" + side], UPPER_ARM, FOREARM, p["elbow" + side], p.straight)
 		_place("upper_arm" + side, shoulder, along(arm[0] - shoulder, chest.x), arm[2])
 		_place("forearm" + side, arm[0], along(arm[1] - arm[0], chest.x), arm[2])
