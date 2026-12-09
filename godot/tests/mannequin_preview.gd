@@ -98,6 +98,14 @@ func _ready() -> void:
 		for k in arms.size():
 			var e: Array = arms[k]
 			vars["v_ease%d" % k] = M.pose({"handL": Vector3(e[3], e[4], e[5]), "elbowL": Vector3(e[0], e[1], e[2]), "palmL": Vector3(e[6], 0, 0)}, fall)
+		# Legs close to the hit: wide stance, weight ahead of the middle, the front foot just off the
+		# floor. The arm only just bent (a shallow elbow, pointing out and back), at three heights.
+		var wide := M.pose({"hip": Vector3(.07, .78, .01), "pelvis": Vector3(0, 78, 0), "waist": Vector3(6, 80, 0), "chest": Vector3(10, 82, 0), "head": Vector3(6, 6, 0),
+			"footL": Vector3(.38, .19, -.02), "toeL": Vector3(10, 75, 0), "kneeL": 90.0,
+			"footR": Vector3(-.34, .16, .04), "toeR": Vector3(0, 100, 0), "kneeR": 85.0, "straight": .2}, fall)
+		vars["w_soft_1"] = M.pose({"handL": Vector3(.12, .86, -.07), "elbowL": Vector3(-.2, -.2, -1), "palmL": Vector3(110, 0, 0)}, wide)
+		vars["x_soft_2"] = M.pose({"handL": Vector3(.2, .88, -.06), "elbowL": Vector3(-.1, -.3, -1), "palmL": Vector3(95, 0, 0)}, wide)
+		vars["y_soft_3"] = M.pose({"handL": Vector3(.28, .92, -.05), "elbowL": Vector3(0, -.4, -1), "palmL": Vector3(80, 0, 0)}, wide)
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
 			body.reset_hair()
