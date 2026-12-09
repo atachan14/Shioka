@@ -79,6 +79,16 @@ func _ready() -> void:
 			"handR": Vector3(-.22, .96, -.12), "elbowR": Vector3(0, -1, .5), "palmR": Vector3(190, 20, 0)}, pre)
 		vars["q_arm_low_push"] = M.pose({"handL": Vector3(.26, 1.0, .02), "elbowL": Vector3(0, -.4, -1), "palmL": Vector3(20, 0, 0)}, pre)
 		vars["r_hit"] = M._6lp_impact()
+		# Elbow first: from the hands-behind stance the left elbow slides out and the hand comes to the
+		# hip, still low and back (the stance already is half a wind-up); the hit snaps the forearm out.
+		# The feet barely lift: the front foot slides out a little, the weight stays on the back leg.
+		var slide := M.pose({"hip": Vector3(-.08, .82, .02), "pelvis": Vector3(-2, 70, 0), "waist": Vector3(0, 72, 0), "chest": Vector3(2, 74, 0), "head": Vector3(6, 10, 0),
+			"handR": Vector3(-.24, .92, -.04), "elbowR": Vector3(-.5, -1, .3), "palmR": Vector3(190, 60, 0),
+			"footL": Vector3(.16, .18, -.03), "toeL": Vector3(4, 90, 0), "kneeL": 100.0,
+			"footR": Vector3(-.24, .16, .05), "toeR": Vector3(0, 90, 0), "kneeR": 75.0, "straight": .2, "gripL": 0.0}, M.idle(0.0))
+		vars["s_elbow_back"] = M.pose({"handL": Vector3(.0, .98, -.1), "elbowL": Vector3(-.3, -.4, -1), "palmL": Vector3(90, 0, 0)}, slide)
+		vars["t_elbow_out"] = M.pose({"handL": Vector3(-.04, 1.0, -.12), "elbowL": Vector3(.6, -.3, -.6), "palmL": Vector3(70, 0, 0)}, slide)
+		vars["u_elbow_down"] = M.pose({"handL": Vector3(.08, 1.0, -.04), "elbowL": Vector3(-.4, -1, -.2), "palmL": Vector3(40, 0, 0)}, slide)
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
 			body.reset_hair()
