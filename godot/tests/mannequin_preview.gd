@@ -68,6 +68,15 @@ func _ready() -> void:
 		vars["v_bend55"] = _arm_ang(l2, "L", -10, 47, 10, -8)
 		vars["w_bend55_drop"] = _arm_ang(drop, "L", -10, 47, 10, -8)
 		vars["x_bend75_drop"] = _arm_ang(drop, "L", -10, 47, 10, -28)
+		# Two lead-in drawings for the 9 startup frames: w as it is, then the stance and the weight
+		# moved further toward the hit (front foot still just off the floor), at two amounts.
+		for m in [["y1_closer", .35], ["y2_closer", .65]]:
+			var t: float = m[1]
+			var hit := M._6lp_strike()
+			var moved := M.pose({"hip": lerp(Vector3(.04, .81, .01), Vector3(hit.hip.x, hit.hip.y, 0), t),
+				"footL": lerp(Vector3(.25, .27, -.03), Vector3(.46, .19, -.02), t), "footR": lerp(Vector3(-.22, .16, .05), Vector3(-.34, .16, .04), t),
+				"kneeR": lerp(56.0, 85.0, t), "toeR": lerp(Vector3(0, 76, 0), Vector3(0, 100, 0), t), "kneeL": lerp(106.0, 90.0, t)}, M.pose({"shrugR": -.03, "shrugL": -.03}, M.pose(hips["t2_seat_toes_in"], lead)))
+			vars[m[0]] = _arm_ang(_arm_ang(moved, "R", 15, 15, -50, -10), "L", -10, 47, 10, -8)
 		vars["z_hit"] = M._6lp_impact()
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
