@@ -163,11 +163,11 @@ static func attack(command: int, frame: float) -> Dictionary:
 static func stance() -> Dictionary:
 	return pose({
 		"pelvis": Vector3(-4, 42, 0), "waist": Vector3(2, 44, 0), "chest": Vector3(10, 46, 0), "head": Vector3(4, 36, 0),
-		# Hands meet behind the lower back. Solved in the chest's own frame so the joints stay human:
-		# shoulder extension about 31 deg and abduction about 26 deg, elbows pointing back and out
-		# (bent about 71 deg). See _work/anat/fit.gd for the conversion.
-		"handR": Vector3(-.151, .959, -.061), "handL": Vector3(-.076, .959, -.133),
-		"elbowR": Vector3(-1.11, -.31, .29), "elbowL": Vector3(.33, -.31, -1.1),
+		# Hands rest behind on the hip pods. Solved in the chest's own frame so the joints stay human:
+		# shoulder extension about 43 deg and abduction about 22 deg, elbows pointing back and out and
+		# only gently bent (about 41 deg). Converted with a helper in the git-ignored _work/anat/.
+		"handR": Vector3(-0.257, 0.967, -0.098), "handL": Vector3(-0.110, 0.967, -0.240),
+		"elbowR": Vector3(-1.30, -0.16, 0.09), "elbowL": Vector3(0.14, -0.16, -1.30),
 		"palmR": Vector3(215, 40, 0), "palmL": Vector3(215, 40, 0), "gripR": .8, "gripL": .8, "open": .4, "straight": .4})
 
 static func idle(time: float) -> Dictionary:
