@@ -162,13 +162,16 @@ static func attack(command: int, frame: float) -> Dictionary:
 ## Moves start and end here; BASE stays the reference the other poses were measured against.
 static func stance() -> Dictionary:
 	return pose({
-		"pelvis": Vector3(-4, 42, 0), "waist": Vector3(2, 44, 0), "chest": Vector3(10, 46, 0), "head": Vector3(4, 36, 0),
-		# Hands rest behind on the hip pods. Solved in the chest's own frame so the joints stay human:
-		# shoulder extension about 43 deg and abduction about 22 deg, elbows pointing back and out and
-		# only gently bent (about 41 deg). Converted with a helper in the git-ignored _work/anat/.
-		"handR": Vector3(-0.257, 0.967, -0.098), "handL": Vector3(-0.110, 0.967, -0.240),
-		"elbowR": Vector3(-1.30, -0.16, 0.09), "elbowL": Vector3(0.14, -0.16, -1.30),
-		"palmR": Vector3(215, 40, 0), "palmL": Vector3(215, 40, 0), "gripR": .8, "gripL": .8, "open": .4, "straight": .4})
+		# Hips pushed back (pelvis tipped forward), the back arched so the chest opens, the thighs drawn
+		# in at the hip joints, and the face lifted a little along that line.
+		"hip": Vector3(-.02, .872, 0), "pelvis": Vector3(8, 42, 0), "waist": Vector3(-2, 44, 0), "chest": Vector3(13, 46, 0), "head": Vector3(-6, 36, 0),
+		"footR": Vector3(-.1, .16, .075), "footL": Vector3(.06, .16, -.06), "kneeR": 12.0, "kneeL": 38.0,
+		# Hands rest behind on the hip pods, the arms lying along the back. Solved in the chest's own
+		# frame so the joints stay human: shoulder extension about 22 deg and abduction about 18 deg,
+		# elbows pointing down and back, bent about 54 deg. Converted with a helper in the git-ignored _work/anat/.
+		"handR": Vector3(-0.179, 0.941, -0.090), "handL": Vector3(-0.104, 0.941, -0.162),
+		"elbowR": Vector3(-0.71, -0.88, -0.16), "elbowL": Vector3(-0.14, -0.88, -0.72),
+		"palmR": Vector3(215, 40, 0), "palmL": Vector3(215, 40, 0), "gripR": .8, "gripL": .8, "open": .6, "straight": .4})
 
 static func idle(time: float) -> Dictionary:
 	var b := sin(time * TAU / 2.4)

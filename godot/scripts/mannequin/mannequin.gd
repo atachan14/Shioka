@@ -12,7 +12,7 @@ const SPINE := 0.18      # hip -> waist
 const CHEST := 0.23      # waist -> shoulders
 const SHOULDER := 0.112   # half the distance between the shoulder joints
 const HAIR_NODES := 6
-const HAIR_SEGMENT := 0.085
+const HAIR_SEGMENT := 0.062
 
 const NAVY := Color(.09, .2, .4)
 const WHITE := Color(.95, .95, .97)
@@ -351,7 +351,7 @@ func _draw_hair() -> void:
 				var t := (b - a).normalized()
 				var side := Vector3(-t.y, t.x, 0).normalized()
 				var u := float(i) / (HAIR_NODES - 1)
-				var w: float = 0.012 + 0.03 * sin(minf(u * 1.35, 1.0) * PI * 0.5) if u < 0.75 else 0.042 * (1.0 - u) / 0.25 * 1.0
+				var w: float = 0.009 + 0.023 * sin(minf(u * 1.35, 1.0) * PI * 0.5) if u < 0.75 else 0.032 * (1.0 - u) / 0.25
 				var at: Vector3 = pts[i]
 				if layer == 0:
 					w += 0.005
