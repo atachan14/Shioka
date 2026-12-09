@@ -41,16 +41,18 @@ func _ready() -> void:
 		# the weight ahead of the middle, the front foot just off the floor. Arms are set by joint angles
 		# in the chest frame (see _arm); the right arm keeps the stance's chest-frame arm.
 		var M := MannequinMotions
-		var lead := M.pose({"hip": Vector3(.07, .78, .01), "pelvis": Vector3(2, 78, 0), "waist": Vector3(6, 80, 0), "chest": Vector3(10, 82, 0), "head": Vector3(4, 6, 0),
-			"footL": Vector3(.38, .19, -.02), "toeL": Vector3(10, 75, 0), "kneeL": 90.0,
-			"footR": Vector3(-.34, .16, .04), "toeR": Vector3(0, 100, 0), "kneeR": 85.0, "straight": .0, "open": .3, "gripL": .3}, M.idle(0.0))
+		# Halfway between the stance and the hit: the stance width, the weight and the body turn are
+		# about midway, and the front foot is up (about 10 cm) so the step is still to come.
+		var lead := M.pose({"hip": Vector3(.05, .81, .01), "pelvis": Vector3(4, 68, 0), "waist": Vector3(4, 74, 0), "chest": Vector3(10, 80, 0), "head": Vector3(2, 10, 0),
+			"footL": Vector3(.25, .27, -.03), "toeL": Vector3(15, 75, 0), "kneeL": 100.0,
+			"footR": Vector3(-.22, .16, .05), "toeR": Vector3(0, 90, 0), "kneeR": 60.0, "straight": .0, "open": .3, "gripL": .3}, M.idle(0.0))
 		lead = _arm_cf(lead, "R", Vector3(-.12, -.33, -.06), Vector3(-.4, -1, .4))
 		var vars := {"0_stance": M.idle(0.0)}
 		# [name, extension (+ back), abduction (+ out), forearm pitch from hanging (+ forward), forearm out]
 		# The chest faces the camera at the hit, so the push is a side push for the chest (abduction ~90);
-		# the elbow leads out sideways toward the opponent and the forearm trails, at five stages.
-		for a in [["a_out45_hip", 10, 45, -15, -45], ["b_out60_hang", 0, 60, 0, -20], ["c_out70_trail", -10, 70, 10, 5],
-				["d_out55_half", -10, 55, 10, 45], ["e_out35_front", 0, 35, 15, -65]]:
+		# the elbow leads out sideways and the forearm trails. Elbow bent about 35 deg (between the
+		# trailing and the near-straight trials of 51ec143), the shoulder at three openings.
+		for a in [["f_out40", -10, 40, 10, 5], ["g_out47", -10, 47, 10, 12], ["h_out54", -10, 54, 10, 19]]:
 			vars[a[0]] = _arm_ang(lead, "L", a[1], a[2], a[3], a[4])
 		vars["z_hit"] = M._6lp_impact()
 		for name_: String in vars:
