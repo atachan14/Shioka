@@ -163,10 +163,10 @@ static func sample(keys: Array, frame: float) -> Dictionary:
 	return keys[keys.size() - 1][1]
 
 static func attack(command: int, frame: float) -> Dictionary:
-	if command != Sk.Cmd.HEAVY and command != Sk.Cmd.FORWARD_LIGHT:
+	if command != Sk.Cmd.HEAVY and command != Sk.Cmd.FORWARD_HEAVY and command != Sk.Cmd.FORWARD_LIGHT:
 		return {}
 	if not _cache.has(command):
-		_cache[command] = keys_5hp() if command == Sk.Cmd.HEAVY else keys_6lp()
+		_cache[command] = keys_5hp() if command != Sk.Cmd.FORWARD_LIGHT else keys_6lp()
 	return sample(_cache[command], frame)
 
 ## Sets an arm by joint angles in the pose's own chest frame, in degrees: the upper arm's extension

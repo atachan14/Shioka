@@ -84,7 +84,7 @@ static func _active_punch(f: Fighter) -> String:
 	match f.current_move.command:
 		C.LIGHT: return poses.weakPunch
 		C.MEDIUM: return poses.mediumPunch
-		C.HEAVY: return poses.strongPunch
+		C.HEAVY, C.FORWARD_HEAVY: return poses.strongPunch
 	return ""
 
 static func _standing_guard_visible(f: Fighter) -> bool:

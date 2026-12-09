@@ -43,6 +43,7 @@ func _init() -> void:
 	test_6lp()
 	test_guard()
 	test_chain()
+	test_gatling_6lp()
 	test_5hk_length()
 	test_jump_and_backstep()
 	test_trc()
@@ -167,6 +168,27 @@ func test_chain() -> void:
 	eq(started.get(Sk.Cmd.MEDIUM, -1), 13, "5LP -> 5MP chains when 5LP hitstop ends")
 	eq(started.get(Sk.Cmd.HEAVY, -1), 33, "5MP -> 5HP chains when 5MP hitstop ends")
 	eq(m.player.chain_count, 2, "two chains counted")
+
+## Ground route 5LP -> 6LP -> 6HP (6 + HP is the two-hand push, FORWARD_HEAVY).
+func test_gatling_6lp() -> void:
+	var r := new_match(1.0)
+	var m: Match = r[0]
+	press_slot(r[1], 1, Sk.Slot.J)
+	r[1].at(8).movement = Vector2(1, 0)
+	press_slot(r[1], 8, Sk.Slot.J)
+	r[1].at(26).movement = Vector2(1, 0)
+	press_slot(r[1], 26, Sk.Slot.L)
+	var started := {}
+	for t in range(1, 90):
+		m.step()
+		var cm = m.player.current_move
+		if cm != null and not started.has(cm.command):
+			started[cm.command] = t
+	eq(started.get(Sk.Cmd.FORWARD_LIGHT, -1), 13, "5LP -> 6LP chains when 5LP hitstop ends")
+	expect(started.get(Sk.Cmd.FORWARD_HEAVY, -1) > 13, "6LP -> 6HP chains")
+	eq(m.player.chain_count, 2, "two chains counted")
+	var seq: Array = m.player.data.find(Sk.Cmd.FORWARD_LIGHT).sprites
+	eq(seq.size(), 3, "6LP has its three drawings")
 
 func test_5hk_length() -> void:
 	var r := new_match(4.0)

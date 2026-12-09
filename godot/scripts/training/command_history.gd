@@ -82,7 +82,7 @@ static func _base(c: int) -> int:
 	match c:
 		Sk.Cmd.CROUCH_WEAK_PUNCH, Sk.Cmd.FORWARD_LIGHT: return Sk.Cmd.LIGHT
 		Sk.Cmd.CROUCH_MEDIUM_PUNCH: return Sk.Cmd.MEDIUM
-		Sk.Cmd.CROUCH_STRONG_PUNCH, Sk.Cmd.AIR_STRONG_PUNCH: return Sk.Cmd.HEAVY
+		Sk.Cmd.CROUCH_STRONG_PUNCH, Sk.Cmd.AIR_STRONG_PUNCH, Sk.Cmd.FORWARD_HEAVY: return Sk.Cmd.HEAVY
 		Sk.Cmd.CROUCH_WEAK_KICK: return Sk.Cmd.SLASH
 		Sk.Cmd.CROUCH_MEDIUM_KICK: return Sk.Cmd.HEAVY_SLASH
 		Sk.Cmd.CROUCH_STRONG_KICK, Sk.Cmd.AIR_STRONG_KICK, Sk.Cmd.AIR_DOWN_STRONG_KICK: return Sk.Cmd.STRONG_KICK

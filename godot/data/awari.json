@@ -1007,7 +1007,8 @@
    ],
    "contact_normalized": 0.5483871,
    "chains": [
-    3
+    3,
+    24
    ],
    "strength": {
     "enabled": false,
@@ -1069,7 +1070,20 @@
     ]
    ],
    "spatial_profile": null,
-   "sprites": []
+   "sprites": [
+    {
+     "sprite": "res://assets/awari/Skill/6LP/Sprite/01-lead-elbow-out.png",
+     "hold": 5
+    },
+    {
+     "sprite": "res://assets/awari/Skill/6LP/Sprite/02-lead-step-in.png",
+     "hold": 4
+    },
+    {
+     "sprite": "res://assets/awari/Skill/6LP/Sprite/03-hit.png",
+     "hold": 20
+    }
+   ]
   },
   {
    "role": "move:1",
@@ -1166,6 +1180,128 @@
   {
    "role": "move:2",
    "command": 3,
+   "attack_class": 0,
+   "causes_knockdown": false,
+   "state": "Uppercut",
+   "startup": 13.0,
+   "active": 6.0,
+   "recovery": 21.0,
+   "attack_level": 460.0,
+   "damage": 16.0,
+   "hit_gain": 8.0,
+   "ground_hit_knockback_speed": 0.0,
+   "damage_multiplier": 1.0,
+   "chip_multiplier": 0.1,
+   "pushback_scale": 0.001,
+   "center": [
+    0.0,
+    0.95,
+    0.65
+   ],
+   "half_size": [
+    0.32,
+    0.3,
+    0.4
+   ],
+   "contact_normalized": 0.35,
+   "chains": [
+    24,
+    9
+   ],
+   "strength": {
+    "enabled": false,
+    "weak_point": [
+     0.0,
+     0.95,
+     0.25
+    ],
+    "strong_point": [
+     0.0,
+     0.95,
+     1.05
+    ],
+    "minimum_level": 30.0,
+    "maximum_level": 60.0
+   },
+   "use_level_curves": false,
+   "attack_level_curve": [
+    [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "defense_level_curve": [
+    [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "use_timed_trc_recovery": false,
+   "timed_trc_recovery_cost_curve": [
+    [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "spatial_profile": null,
+   "sprites": [
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/01-lift.png",
+     "hold": 2
+    },
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/02-gather.png",
+     "hold": 2
+    },
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/03-windup.png",
+     "hold": 9
+    },
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/06-strike.png",
+     "hold": 18
+    },
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/05-push-b.png",
+     "hold": 3
+    },
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/04-push-a.png",
+     "hold": 3
+    },
+    {
+     "sprite": "res://assets/awari/Skill/5HP/Sprite/01-lift.png",
+     "hold": 3
+    }
+   ]
+  },
+  {
+   "role": "move:13",
+   "command": 24,
    "attack_class": 0,
    "causes_knockdown": false,
    "state": "Uppercut",

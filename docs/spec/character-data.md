@@ -15,7 +15,7 @@
 | `body` | 画像の縮尺の基準(身長 1.55m、頭頂と足裏のピクセル) | `Data/ShiokaBody155.asset` |
 | `attack_slots` | 技と枠の対応([input.md](input.md)) | `Data/AwariCharacter.asset` |
 | `motions` | 動作ごとの画像・表示フレーム数・表示の位置・食らい判定(idle、forwardWalk、backwardWalk、crouch、groundDash、backstep、airDash、jump) | `Move/<動作>/<動作>.asset` |
-| `moves` | 技ごとのデータ(発生・持続・硬直、攻撃の強さ、倍率、判定の位置、キャンセル先、画像列)。`role` が `move:0`〜`move:11` は立ち・しゃがみの通常技、`move:12` は 6LP(Godot で追加)、ほかは足払い(`sweep`)、空中技(`airStrongKickMove` など)、未使用の特殊技 | `Skill/<技>/Data.asset`、`Skill/Moves.asset` |
+| `moves` | 技ごとのデータ(発生・持続・硬直、攻撃の強さ、倍率、判定の位置、キャンセル先、画像列)。`role` が `move:0`〜`move:11` は立ち・しゃがみの通常技、`move:12` は 6LP、`move:13` は 6HP(どちらも Godot で追加)、ほかは足払い(`sweep`)、空中技(`airStrongKickMove` など)、未使用の特殊技 | `Skill/<技>/Data.asset`、`Skill/Moves.asset` |
 | `air_candidates` | 空中技の判定と時間(jLK = `flyingKick`、jMK = `dropKick` は技のデータを持たず、ここだけで動く) | `Skill/Compatibility/*Candidate.asset` など |
 | `hurtboxes` | 食らい判定の部位ごとの防御の強さ(今は全身1つ、100)・優先度・補正 | `Hurtboxes.asset` |
 | `throw`、`throw_hurtbox` | 投げ(Hold)の時間・判定・強さ、投げられ判定 | `Compatibility/Resources/TrainingThrow*.asset` |
@@ -23,7 +23,8 @@
 | `poses`、`provisional` | 攻撃中・ガード中の画像、仮の画像(ヒット・ガード・空中技・しゃがみ技など) | `Data/AwariCharacter.asset`、`Data/Provisional21.asset` |
 
 - 画像は `godot/assets/awari/` にある。画像ごとの基準点と 1m あたりのピクセル数(PPU)は `godot/data/sprites.json`(Unity の取り込み設定から写したもの)。
-- 技: 立ち(5LP〜5HK)、6LP(片手の掌底。2026-12-05 に Godot で追加した。Unity 版にはない。発生9F・持続4F・硬直16F は仮の値。2D の画像はまだなく、2D 表示では立ちの画像が出る)、しゃがみ(2LP〜2HK)、足払い(3HK)、空中(jLK、jMK、jHP、jHK、j2HK)、投げ(Hold)。空中投げは画像だけで、技はない。
+- 技: 立ち(5LP〜5HK)、6LP(片手の掌底。2026-12-05 に Godot で追加した。Unity 版にはない。発生9F・持続4F・硬直16F は仮の値。2D の画像は 3 枚: 1〜4F・5〜8F の止め絵と発生の絵。発生の絵を硬直の終わりまで出す。戻りの絵はまだない)、6HP(両手の押し出し。2026-12-09 に追加。今の 5HP と同じ技を 6 + HP に移したもので、5HP の回転パンチができるまで HP 単体も同じ押し出しが出る)、しゃがみ(2LP〜2HK)、足払い(3HK)、空中(jLK、jMK、jHP、jHK、j2HK)、投げ(Hold)。空中投げは画像だけで、技はない。
+- 地上のルート(キャンセル先): 5LP → 6LP → 5HP / 6HP、5HP → 6HP。
 - **同じキャラは同じ性能**: 1P と 2P は同じデータを使う(2026-10-27 に統一、ユーザー承認)。入力の主体と左右の向きは別。HP などは1人ずつ持つ。
 - **見た目と性能は分ける**: 画像の枚数や表示時間を変えても、技の発生・持続・硬直や移動の速度は変わらない。画像の位置、本体の移動、攻撃判定、食らい判定も、それぞれ別に持つ。
 - 技の画像列は技の開始から再生する。短ければ、残りは動作や仮の画像で表示する。長ければ技の終わりで打ち切る。画像の合計時間で技の時間は変わらない。
