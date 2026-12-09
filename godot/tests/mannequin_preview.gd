@@ -46,14 +46,23 @@ func _ready() -> void:
 		var lead := M.pose({"hip": Vector3(.05, .81, .01), "pelvis": Vector3(4, 68, 0), "waist": Vector3(4, 74, 0), "chest": Vector3(10, 80, 0), "head": Vector3(2, 10, 0),
 			"footL": Vector3(.25, .27, -.03), "toeL": Vector3(15, 75, 0), "kneeL": 100.0,
 			"footR": Vector3(-.22, .16, .05), "toeR": Vector3(0, 90, 0), "kneeR": 60.0, "straight": .0, "open": .3, "gripL": .3}, M.idle(0.0))
-		lead = _arm_cf(lead, "R", Vector3(-.12, -.33, -.06), Vector3(-.4, -1, .4))
+		# The right arm halfway between the stance (hands behind) and the hit (hanging loosely).
+		lead = _arm_ang(lead, "R", 15, 15, -50, -10)
 		var vars := {"0_stance": M.idle(0.0)}
 		# [name, extension (+ back), abduction (+ out), forearm pitch from hanging (+ forward), forearm out]
-		# The chest faces the camera at the hit, so the push is a side push for the chest (abduction ~90);
-		# the elbow leads out sideways and the forearm trails. Elbow bent about 35 deg (between the
-		# trailing and the near-straight trials of 51ec143), the shoulder at three openings.
-		for a in [["f_out40", -10, 40, 10, 5], ["g_out47", -10, 47, 10, 12], ["h_out54", -10, 54, 10, 19]]:
-			vars[a[0]] = _arm_ang(lead, "L", a[1], a[2], a[3], a[4])
+		var g := [-10, 47, 10, 12]
+		# Hips: the force should not leak forward. The pelvis as at the hit, then the hip joints drawn
+		# in (knees toward each other), then the pelvis past the hit.
+		var hips := {"p0_now": {},
+			"p1_pelvis84": {"pelvis": Vector3(4, 84, 0), "waist": Vector3(4, 84, 0), "chest": Vector3(10, 84, 0)},
+			"p2_84_knees_in": {"pelvis": Vector3(4, 84, 0), "waist": Vector3(4, 84, 0), "chest": Vector3(10, 84, 0), "kneeL": 118.0, "kneeR": 50.0},
+			"p3_pelvis96_in": {"pelvis": Vector3(4, 96, 0), "waist": Vector3(4, 90, 0), "chest": Vector3(10, 86, 0), "kneeL": 118.0, "kneeR": 50.0}}
+		for k: String in hips:
+			vars[k] = _arm_ang(M.pose(hips[k], lead), "L", g[0], g[1], g[2], g[3])
+		# Arms on p1: shoulders lower (less abduction), the elbow drawn back instead, the forearm aimed.
+		var l1 := M.pose(hips["p1_pelvis84"], lead)
+		for a in [["q_low35_back15", 15, 35, 15, -5], ["r_low30_back30", 30, 30, 35, 30], ["s_low38_aim", 5, 38, 50, 45]]:
+			vars[a[0]] = _arm_ang(l1, "L", a[1], a[2], a[3], a[4])
 		vars["z_hit"] = M._6lp_impact()
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
