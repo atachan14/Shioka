@@ -89,6 +89,15 @@ func _ready() -> void:
 		vars["s_elbow_back"] = M.pose({"handL": Vector3(.0, .98, -.1), "elbowL": Vector3(-.3, -.4, -1), "palmL": Vector3(90, 0, 0)}, slide)
 		vars["t_elbow_out"] = M.pose({"handL": Vector3(-.04, 1.0, -.12), "elbowL": Vector3(.6, -.3, -.6), "palmL": Vector3(70, 0, 0)}, slide)
 		vars["u_elbow_down"] = M.pose({"handL": Vector3(.08, 1.0, -.04), "elbowL": Vector3(-.4, -1, -.2), "palmL": Vector3(40, 0, 0)}, slide)
+		# Front foot unweighted instead of slid: the front knee gives a little (heel just off the floor),
+		# the body tips forward under its own weight. The arm is elbow_out with the elbow eased in steps.
+		var fall := M.pose({"hip": Vector3(-.03, .8, .02), "waist": Vector3(6, 72, 0), "chest": Vector3(10, 74, 0), "head": Vector3(4, 10, 0),
+			"footL": Vector3(.08, .175, -.03), "toeL": Vector3(18, 90, 0), "kneeL": 100.0,
+			"footR": Vector3(-.2, .16, .05), "straight": 0.0}, slide)
+		var arms := [[.6, -.3, -.6, -.04, 1.0, -.12, 70], [.4, -.6, -.5, -.02, .99, -.1, 65], [.25, -.8, -.4, .0, .985, -.08, 60], [.1, -.95, -.3, .02, .98, -.06, 55]]
+		for k in arms.size():
+			var e: Array = arms[k]
+			vars["v_ease%d" % k] = M.pose({"handL": Vector3(e[3], e[4], e[5]), "elbowL": Vector3(e[0], e[1], e[2]), "palmL": Vector3(e[6], 0, 0)}, fall)
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
 			body.reset_hair()
