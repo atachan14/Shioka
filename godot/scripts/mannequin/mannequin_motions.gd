@@ -94,20 +94,30 @@ static func keys_5hp() -> Array:
 	]
 
 # ---------------------------------------------------------------- 6LP (one-handed palm push)
-# Drawn like the sprites, as a few held key poses: a quick wind-up that holds, a snap to the hit
+# Drawn like the sprites, as a few held key poses: two lead-in drawings, a snap to the hit
 # (no in-betweens), a held push, then back to the stance. The left foot takes a half step and the
 # left palm goes straight out with it (same side), fingers up. At the hit the body turns a full
 # 90 degrees to face the camera; only the face looks at the opponent. The right arm hangs loosely.
-## Wind-up: the weight sits on the right leg and the left knee comes up; the upper body twists
-## past facing the camera (the back starts to turn toward the opponent, more than the hips) with
-## the left palm drawn in to the chest. The hit unwinds it back to facing the camera.
-static func _6lp_load() -> Dictionary:
-	return pose({
-		"hip": Vector3(-.07, .85, .03), "pelvis": Vector3(0, 70, 0), "waist": Vector3(0, 110, 0), "chest": Vector3(0, 140, 0), "head": Vector3(6, 20, 0),
-		"handL": Vector3(-.06, 1.1, .14), "elbowL": Vector3(.2, -1, .6), "palmL": Vector3(10, 0, 0),
-		"handR": Vector3(-.16, .92, -.06), "elbowR": Vector3(-1, .0, -.3), "palmR": Vector3(190, 140, 0),
-		"footL": Vector3(.02, .3, -.06), "toeL": Vector3(20, 60, 0), "kneeL": 60.0,
-		"footR": Vector3(-.1, .16, .08), "toeR": Vector3(0, 60, 0)})
+## Lead-in, two held drawings. No twist and no wind-up: the left elbow slides out sideways from
+## behind the back first and the hand trails; the hit snaps the forearm out. The pelvis already
+## faces as at the hit, tipped forward (seat back) with the thighs turned in from the hip joints,
+## and the shoulders are dropped. The front foot is off the floor; the stance, the weight and the
+## arms go about halfway (1) and then most of the way (2) toward the hit.
+static func _6lp_lead(feet: Dictionary, left: Array, right: Array) -> Dictionary:
+	var p := pose({"pelvis": Vector3(16, 84, 0), "waist": Vector3(0, 84, 0), "chest": Vector3(13, 84, 0), "head": Vector3(2, 10, 0),
+		"toeL": Vector3(15, 92, 0), "open": .3, "straight": 0.0, "gripL": .3, "shrugR": -.03, "shrugL": -.03}, idle(0.0))
+	p.merge(feet, true)
+	p = arm(p, "R", right[0], right[1], right[2], right[3])
+	return arm(p, "L", left[0], left[1], left[2], left[3])
+
+## Arms by joint angle (see arm()): the stance is about [22, 18, -12, -37] on both sides.
+static func _6lp_lead1() -> Dictionary:
+	return _6lp_lead({"hip": Vector3(.04, .81, .01), "footL": Vector3(.25, .27, -.03), "kneeL": 106.0,
+		"footR": Vector3(-.22, .16, .05), "toeR": Vector3(0, 76, 0), "kneeR": 56.0}, [6, 32, -1, -22], [18, 16, -31, -24])
+
+static func _6lp_lead2() -> Dictionary:
+	return _6lp_lead({"hip": Vector3(.105, .774, .004), "footL": Vector3(.387, .218, -.024), "kneeL": 96.0,
+		"footR": Vector3(-.298, .16, .044), "toeR": Vector3(0, 92, 0), "kneeR": 75.0}, [-10, 47, 10, -8], [15, 15, -50, -10])
 
 ## Held push: a wide, low stance (80 cm heel to heel), the front toe closed toward the camera
 ## and the back toe turned a little back; the body faces the camera and leans into the arm.
@@ -128,7 +138,8 @@ static func _6lp_impact() -> Dictionary:
 static func keys_6lp() -> Array:
 	return [
 		[0.0, idle(0.0), "linear"],
-		[3.0, _6lp_load(), "out"],
+		[1.0, _6lp_lead1(), "step"],
+		[5.0, _6lp_lead2(), "step"],
 		[9.0, _6lp_impact(), "step"],
 		[21.0, _6lp_strike(), "out"],
 		[25.0, blend(_6lp_strike(), idle(0.0), 0.6), "out"],
@@ -157,6 +168,43 @@ static func attack(command: int, frame: float) -> Dictionary:
 	if not _cache.has(command):
 		_cache[command] = keys_5hp() if command == Sk.Cmd.HEAVY else keys_6lp()
 	return sample(_cache[command], frame)
+
+## Sets an arm by joint angles in the pose's own chest frame, in degrees: the upper arm's extension
+## (+ back) and abduction (+ out), the forearm's pitch from hanging (+ forward) and its outward
+## angle. The hand follows the forearm, relaxed, palm toward the body. Keeps the joints human
+## where hand targets in character space easily twist the shoulder.
+static func arm(p: Dictionary, side: String, ext: float, abd: float, fp: float, fo: float) -> Dictionary:
+	var e := deg_to_rad(ext); var a := deg_to_rad(abd); var f := deg_to_rad(fp); var o := deg_to_rad(fo)
+	var ua := Vector3(-sin(e), -cos(e) * cos(a), cos(e) * sin(a)).normalized()
+	var fa := Vector3(sin(f), -cos(f) * cos(o), cos(f) * sin(o)).normalized()
+	var el := ua * Mannequin.UPPER_ARM
+	var h := el + fa * Mannequin.FOREARM
+	var d := h.normalized()
+	var z := 1.0 if side == "R" else -1.0
+	var q := arm_at(p, side, h, (el - d * el.dot(d)).normalized())
+	var chest := Mannequin.turn(p.chest.x, p.chest.y, p.chest.z)
+	var b := Mannequin.along(chest * Vector3(fa.x + .15, fa.y, fa.z * z), chest * Vector3(0, 0, -z))
+	var eu := b.get_euler(EULER_ORDER_YZX)
+	q["palm" + side] = Vector3(-rad_to_deg(eu.z), -rad_to_deg(eu.y), rad_to_deg(eu.x))
+	return q
+
+## Sets a hand target and elbow pole given in the chest frame, relative to the shoulder
+## (x forward, y up, z outward on either side).
+static func arm_at(p: Dictionary, side: String, h: Vector3, pole: Vector3) -> Dictionary:
+	var z := 1.0 if side == "R" else -1.0
+	var chest := Mannequin.turn(p.chest.x, p.chest.y, p.chest.z)
+	var q := p.duplicate()
+	q["hand" + side] = shoulder(p, side) + chest * Vector3(h.x, h.y, h.z * z)
+	q["elbow" + side] = chest * Vector3(pole.x, pole.y, pole.z * z)
+	return q
+
+## The shoulder joint of a pose, as Mannequin.apply_pose places it.
+static func shoulder(p: Dictionary, side: String) -> Vector3:
+	var z := 1.0 if side == "R" else -1.0
+	var waist := Mannequin.turn(p.waist.x, p.waist.y, p.waist.z)
+	var chest := Mannequin.turn(p.chest.x, p.chest.y, p.chest.z)
+	var ribs: Vector3 = p.hip + waist.y * Mannequin.SPINE * p.spine
+	return ribs + chest * Vector3(-0.035 * p.open, Mannequin.CHEST * p.spine - 0.04 + p["shrug" + side], Mannequin.SHOULDER * z)
 
 # ---------------------------------------------------------------- standing, walking, dashing
 ## The neutral stance, fitted to the Neutral sprite: turned further toward the camera than BASE,

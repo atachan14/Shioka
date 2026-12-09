@@ -77,6 +77,8 @@ func _ready() -> void:
 				"footL": lerp(Vector3(.25, .27, -.03), Vector3(.46, .19, -.02), t), "footR": lerp(Vector3(-.22, .16, .05), Vector3(-.34, .16, .04), t),
 				"kneeR": lerp(56.0, 85.0, t), "toeR": lerp(Vector3(0, 76, 0), Vector3(0, 100, 0), t), "kneeL": lerp(106.0, 90.0, t)}, M.pose({"shrugR": -.03, "shrugL": -.03}, M.pose(hips["t2_seat_toes_in"], lead)))
 			vars[m[0]] = _arm_ang(_arm_ang(moved, "R", 15, 15, -50, -10), "L", -10, 47, 10, -8)
+		vars["0w_lead1"] = M._6lp_lead1()
+		vars["0y_lead2"] = M._6lp_lead2()
 		vars["z_hit"] = M._6lp_impact()
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
@@ -135,41 +137,21 @@ func _ready() -> void:
 			vp.get_texture().get_image().save_png(out.path_join("walk%d_%02d.png" % [back, i]))
 	get_tree().quit()
 
-## Sets a hand target and elbow pole given in the pose's own chest frame (relative to the shoulder;
-## x forward, y up, z outward on either side) and prints the joint angles. Used by the trial poses.
-static func _arm_cf(p: Dictionary, side: String, h: Vector3, pole: Vector3, name_ := "") -> Dictionary:
-	var z := 1.0 if side == "R" else -1.0
-	var waist := Mannequin.turn(p.waist.x, p.waist.y, p.waist.z)
-	var chest := Mannequin.turn(p.chest.x, p.chest.y, p.chest.z)
-	var ribs: Vector3 = p.hip + waist.y * Mannequin.SPINE * p.spine
-	var sh: Vector3 = ribs + chest * Vector3(-0.035 * p.open, Mannequin.CHEST * p.spine - 0.04 + p["shrug" + side], Mannequin.SHOULDER * z)
-	var q := p.duplicate()
-	q["hand" + side] = sh + chest * Vector3(h.x, h.y, h.z * z)
-	q["elbow" + side] = chest * Vector3(pole.x, pole.y, pole.z * z)
-	var arm: Array = Mannequin.solve(sh, q["hand" + side], Mannequin.UPPER_ARM, Mannequin.FOREARM, q["elbow" + side], p.straight)
-	var inv := chest.inverse()
-	var ua: Vector3 = (inv * (arm[0] - sh)).normalized()
-	var fa: Vector3 = (inv * (arm[1] - arm[0])).normalized()
-	print("%s %s ext %.0f abd %.0f bend %.0f" % [name_, side, -rad_to_deg(atan2(ua.x, -ua.y)), rad_to_deg(atan2(ua.z * z, -ua.y)), rad_to_deg(acos(clampf(ua.dot(fa), -1, 1)))])
-	return q
+## MannequinMotions.arm / arm_at, printing the resulting joint angles. Used by the trial poses.
+static func _arm_cf(p: Dictionary, side: String, h: Vector3, pole: Vector3) -> Dictionary:
+	return _print_arm(MannequinMotions.arm_at(p, side, h, pole), side)
 
-## The same from angles: the upper arm's extension (+ back) and abduction (+ out), the forearm's
-## pitch from hanging (+ forward) and its outward angle, all in degrees in the chest frame. The hand
-## follows the forearm, relaxed, palm toward the body.
 static func _arm_ang(p: Dictionary, side: String, ext: float, abd: float, fp: float, fo: float) -> Dictionary:
-	var e := deg_to_rad(ext); var a := deg_to_rad(abd); var f := deg_to_rad(fp); var o := deg_to_rad(fo)
-	var ua := Vector3(-sin(e), -cos(e) * cos(a), cos(e) * sin(a)).normalized()
-	var fa := Vector3(sin(f), -cos(f) * cos(o), cos(f) * sin(o)).normalized()
-	var el := ua * Mannequin.UPPER_ARM
-	var h := el + fa * Mannequin.FOREARM
-	var d := h.normalized()
-	var q := _arm_cf(p, side, h, (el - d * el.dot(d)).normalized(), "%s/%s/%s/%s" % [ext, abd, fp, fo])
+	return _print_arm(MannequinMotions.arm(p, side, ext, abd, fp, fo), side)
+
+static func _print_arm(q: Dictionary, side: String) -> Dictionary:
 	var z := 1.0 if side == "R" else -1.0
-	var chest := Mannequin.turn(p.chest.x, p.chest.y, p.chest.z)
-	var fingers: Vector3 = chest * Vector3(fa.x + .15, fa.y, fa.z * z)
-	var b := Mannequin.along(fingers, chest * Vector3(0, 0, -z))
-	var eu := b.get_euler(EULER_ORDER_YZX)
-	q["palm" + side] = Vector3(-rad_to_deg(eu.z), -rad_to_deg(eu.y), rad_to_deg(eu.x))
+	var sh := MannequinMotions.shoulder(q, side)
+	var chest := Mannequin.turn(q.chest.x, q.chest.y, q.chest.z)
+	var arm: Array = Mannequin.solve(sh, q["hand" + side], Mannequin.UPPER_ARM, Mannequin.FOREARM, q["elbow" + side], q.straight)
+	var ua: Vector3 = (chest.inverse() * (arm[0] - sh)).normalized()
+	var fa: Vector3 = (chest.inverse() * (arm[1] - arm[0])).normalized()
+	print("%s ext %.0f abd %.0f bend %.0f" % [side, -rad_to_deg(atan2(ua.x, -ua.y)), rad_to_deg(atan2(ua.z * z, -ua.y)), rad_to_deg(acos(clampf(ua.dot(fa), -1, 1)))])
 	return q
 
 ## The walk at a given point of its cycle (0 = the right foot lands).
