@@ -35,77 +35,24 @@ func _ready() -> void:
 		return
 	if args.size() > 1 and args[1] == "6LPvar":
 		# Trial 6LP wind-ups next to the hit, one PNG each (var_<name>.png); not used in the game.
-		# Earlier trials (hit stances and feet) are in the git history of this file.
+		# Earlier trials (hit stances, feet, twisted wind-ups, elbow eases) are in the git history of this file.
+		# The lead-in from the anatomical stance: no twist, the left elbow slides out from behind the
+		# back first and the hand trails; the hit snaps the forearm out. The legs are near the hit: wide,
+		# the weight ahead of the middle, the front foot just off the floor. Arms are set by joint angles
+		# in the chest frame (see _arm); the right arm keeps the stance's chest-frame arm.
 		var M := MannequinMotions
-		var load := M.pose({"hip": Vector3(-.14, .8, .02), "pelvis": Vector3(0, 84, 0), "waist": Vector3(-2, 88, 0), "chest": Vector3(-4, 90, 0), "head": Vector3(6, 4, 0),
-			"handL": Vector3(.12, 1.18, .04), "elbowL": Vector3(0, -1, -.3), "palmL": Vector3(10, 0, 0), "handR": Vector3(-.22, .86, .06),
-			"footL": Vector3(.1, .3, -.02), "toeL": Vector3(10, 75, 0), "kneeL": 80.0,
-			"footR": Vector3(-.3, .16, .04), "toeR": Vector3(0, 100, 0), "kneeR": 85.0, "straight": 0.0}, M._6lp_impact())
-		var twist := {"pelvis": Vector3(0, 92, 0), "waist": Vector3(-2, 100, 0), "chest": Vector3(-4, 108, 0), "handL": Vector3(.06, 1.17, .1)}
-		var low := {"hip": Vector3(-.14, .74, .02), "footL": Vector3(.1, .36, -.02), "handL": Vector3(.12, 1.12, .04)}
-		var vars := {
-			"0_hit": M._6lp_impact(),
-			"a_flat": load,
-			"b_twist": M.pose(twist, load),
-			"c_low": M.pose(low, load),
-			"d_twist_low": M.pose(twist, M.pose(low, load)),
-			"e_lean_back": M.pose({"hip": Vector3(-.18, .79, .02), "chest": Vector3(-14, 90, 0), "waist": Vector3(-8, 88, 0), "head": Vector3(0, 4, 0)}, load),
-		}
-		vars["d_twist_low"]["handL"] = Vector3(.06, 1.11, .1)
-		# Twisted further in than d, with the left hand gone limp: a cat paw (curled, wrist bent down).
-		var d: Dictionary = vars["d_twist_low"]
-		for t in [[120, "f_twist120"], [135, "g_twist135"], [150, "h_twist150"]]:
-			var th: float = deg_to_rad(t[0])
-			var sh := Vector3(-.14 + .112 * sin(th), 1.2, -.112 * cos(th))
-			var fwd := Vector3(cos(th), 0, sin(th))
-			vars[t[1]] = M.pose({"pelvis": Vector3(0, 84 + (t[0] - 90) * .3, 0), "waist": Vector3(-2, 90 + (t[0] - 90) * .6, 0), "chest": Vector3(-4, t[0], 0),
-				"handL": sh + fwd * .17 + Vector3(0, -.1, 0), "elbowL": Vector3(0, -1, 0), "palmL": Vector3(150, t[0] - 90, 0), "gripL": .6}, d)
-		var g: Dictionary = vars["g_twist135"]
-		var th := deg_to_rad(135.0)
-		var sh := Vector3(-.14 + .112 * sin(th), 1.2, -.112 * cos(th))
-		var fwd := Vector3(cos(th), 0, sin(th))
-		var side := Vector3(sin(th), 0, -cos(th))
-		vars["i_arm_elbow_out"] = M.pose({"handL": sh + fwd * .14 + Vector3(0, .02, 0), "elbowL": side + Vector3(0, -.3, 0)}, g)
-		vars["j_arm_low"] = M.pose({"handL": sh + fwd * .16 + Vector3(0, -.24, 0), "elbowL": side * .3 + Vector3(0, -1, 0), "open": -.5}, g)
-		vars["k_arm_elbow_back"] = M.pose({"handL": sh + fwd * .02 + Vector3(0, -.2, 0), "elbowL": -fwd + Vector3(0, -.3, 0)}, g)
-		vars["l_arm_shrug"] = M.pose({"handL": sh + fwd * .12 + Vector3(0, -.04, 0), "elbowL": side * .5 + Vector3(0, -1, 0), "open": -1.0}, g)
-		# No twist and no "wind-up" feel: the frame between the stance and the hit, the weight on the
-		# back leg, the left foot up and turned in a little, the left arm on its way out (four ideas).
-		var pre := M.pose({"chest": Vector3(0, 90, 0), "waist": Vector3(0, 88, 0), "toeL": Vector3(10, 100, 0), "kneeL": 105.0, "gripL": 0.0}, vars["c_low"])
-		vars["m_stance"] = M.idle(0.0)
-		vars["n_arm_underhand"] = M.pose({"handL": Vector3(.06, .95, .08), "elbowL": Vector3(0, -1, -.5), "palmL": Vector3(170, 0, 0)}, pre)
-		vars["o_arm_chamber"] = M.pose({"handL": Vector3(-.02, 1.03, .1), "elbowL": Vector3(-1, -.3, 0), "palmL": Vector3(10, 0, 0)}, pre)
-		vars["p_arm_still_behind"] = M.pose({"handL": Vector3(-.06, .97, -.14), "elbowL": Vector3(0, -1, -.5), "palmL": Vector3(190, 20, 0),
-			"handR": Vector3(-.22, .96, -.12), "elbowR": Vector3(0, -1, .5), "palmR": Vector3(190, 20, 0)}, pre)
-		vars["q_arm_low_push"] = M.pose({"handL": Vector3(.26, 1.0, .02), "elbowL": Vector3(0, -.4, -1), "palmL": Vector3(20, 0, 0)}, pre)
-		vars["r_hit"] = M._6lp_impact()
-		# Elbow first: from the hands-behind stance the left elbow slides out and the hand comes to the
-		# hip, still low and back (the stance already is half a wind-up); the hit snaps the forearm out.
-		# The feet barely lift: the front foot slides out a little, the weight stays on the back leg.
-		var slide := M.pose({"hip": Vector3(-.08, .82, .02), "pelvis": Vector3(-2, 70, 0), "waist": Vector3(0, 72, 0), "chest": Vector3(2, 74, 0), "head": Vector3(6, 10, 0),
-			"handR": Vector3(-.24, .92, -.04), "elbowR": Vector3(-.5, -1, .3), "palmR": Vector3(190, 60, 0),
-			"footL": Vector3(.16, .18, -.03), "toeL": Vector3(4, 90, 0), "kneeL": 100.0,
-			"footR": Vector3(-.24, .16, .05), "toeR": Vector3(0, 90, 0), "kneeR": 75.0, "straight": .2, "gripL": 0.0}, M.idle(0.0))
-		vars["s_elbow_back"] = M.pose({"handL": Vector3(.0, .98, -.1), "elbowL": Vector3(-.3, -.4, -1), "palmL": Vector3(90, 0, 0)}, slide)
-		vars["t_elbow_out"] = M.pose({"handL": Vector3(-.04, 1.0, -.12), "elbowL": Vector3(.6, -.3, -.6), "palmL": Vector3(70, 0, 0)}, slide)
-		vars["u_elbow_down"] = M.pose({"handL": Vector3(.08, 1.0, -.04), "elbowL": Vector3(-.4, -1, -.2), "palmL": Vector3(40, 0, 0)}, slide)
-		# Front foot unweighted instead of slid: the front knee gives a little (heel just off the floor),
-		# the body tips forward under its own weight. The arm is elbow_out with the elbow eased in steps.
-		var fall := M.pose({"hip": Vector3(-.03, .8, .02), "waist": Vector3(6, 72, 0), "chest": Vector3(10, 74, 0), "head": Vector3(4, 10, 0),
-			"footL": Vector3(.08, .175, -.03), "toeL": Vector3(18, 90, 0), "kneeL": 100.0,
-			"footR": Vector3(-.2, .16, .05), "straight": 0.0}, slide)
-		var arms := [[.6, -.3, -.6, -.04, 1.0, -.12, 70], [.4, -.6, -.5, -.02, .99, -.1, 65], [.25, -.8, -.4, .0, .985, -.08, 60], [.1, -.95, -.3, .02, .98, -.06, 55]]
-		for k in arms.size():
-			var e: Array = arms[k]
-			vars["v_ease%d" % k] = M.pose({"handL": Vector3(e[3], e[4], e[5]), "elbowL": Vector3(e[0], e[1], e[2]), "palmL": Vector3(e[6], 0, 0)}, fall)
-		# Legs close to the hit: wide stance, weight ahead of the middle, the front foot just off the
-		# floor. The arm only just bent (a shallow elbow, pointing out and back), at three heights.
-		var wide := M.pose({"hip": Vector3(.07, .78, .01), "pelvis": Vector3(0, 78, 0), "waist": Vector3(6, 80, 0), "chest": Vector3(10, 82, 0), "head": Vector3(6, 6, 0),
+		var lead := M.pose({"hip": Vector3(.07, .78, .01), "pelvis": Vector3(2, 78, 0), "waist": Vector3(6, 80, 0), "chest": Vector3(10, 82, 0), "head": Vector3(4, 6, 0),
 			"footL": Vector3(.38, .19, -.02), "toeL": Vector3(10, 75, 0), "kneeL": 90.0,
-			"footR": Vector3(-.34, .16, .04), "toeR": Vector3(0, 100, 0), "kneeR": 85.0, "straight": .2}, fall)
-		vars["w_soft_1"] = M.pose({"handL": Vector3(.12, .86, -.07), "elbowL": Vector3(-.2, -.2, -1), "palmL": Vector3(110, 0, 0)}, wide)
-		vars["x_soft_2"] = M.pose({"handL": Vector3(.2, .88, -.06), "elbowL": Vector3(-.1, -.3, -1), "palmL": Vector3(95, 0, 0)}, wide)
-		vars["y_soft_3"] = M.pose({"handL": Vector3(.28, .92, -.05), "elbowL": Vector3(0, -.4, -1), "palmL": Vector3(80, 0, 0)}, wide)
+			"footR": Vector3(-.34, .16, .04), "toeR": Vector3(0, 100, 0), "kneeR": 85.0, "straight": .0, "open": .3, "gripL": .3}, M.idle(0.0))
+		lead = _arm_cf(lead, "R", Vector3(-.12, -.33, -.06), Vector3(-.4, -1, .4))
+		var vars := {"0_stance": M.idle(0.0)}
+		# [name, extension (+ back), abduction (+ out), forearm pitch from hanging (+ forward), forearm out]
+		# The chest faces the camera at the hit, so the push is a side push for the chest (abduction ~90);
+		# the elbow leads out sideways toward the opponent and the forearm trails, at five stages.
+		for a in [["a_out45_hip", 10, 45, -15, -45], ["b_out60_hang", 0, 60, 0, -20], ["c_out70_trail", -10, 70, 10, 5],
+				["d_out55_half", -10, 55, 10, 45], ["e_out35_front", 0, 35, 15, -65]]:
+			vars[a[0]] = _arm_ang(lead, "L", a[1], a[2], a[3], a[4])
+		vars["z_hit"] = M._6lp_impact()
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
 			body.reset_hair()
@@ -162,6 +109,43 @@ func _ready() -> void:
 			await RenderingServer.frame_post_draw
 			vp.get_texture().get_image().save_png(out.path_join("walk%d_%02d.png" % [back, i]))
 	get_tree().quit()
+
+## Sets a hand target and elbow pole given in the pose's own chest frame (relative to the shoulder;
+## x forward, y up, z outward on either side) and prints the joint angles. Used by the trial poses.
+static func _arm_cf(p: Dictionary, side: String, h: Vector3, pole: Vector3, name_ := "") -> Dictionary:
+	var z := 1.0 if side == "R" else -1.0
+	var waist := Mannequin.turn(p.waist.x, p.waist.y, p.waist.z)
+	var chest := Mannequin.turn(p.chest.x, p.chest.y, p.chest.z)
+	var ribs: Vector3 = p.hip + waist.y * Mannequin.SPINE * p.spine
+	var sh: Vector3 = ribs + chest * Vector3(-0.035 * p.open, Mannequin.CHEST * p.spine - 0.04, Mannequin.SHOULDER * z)
+	var q := p.duplicate()
+	q["hand" + side] = sh + chest * Vector3(h.x, h.y, h.z * z)
+	q["elbow" + side] = chest * Vector3(pole.x, pole.y, pole.z * z)
+	var arm: Array = Mannequin.solve(sh, q["hand" + side], Mannequin.UPPER_ARM, Mannequin.FOREARM, q["elbow" + side], p.straight)
+	var inv := chest.inverse()
+	var ua: Vector3 = (inv * (arm[0] - sh)).normalized()
+	var fa: Vector3 = (inv * (arm[1] - arm[0])).normalized()
+	print("%s %s ext %.0f abd %.0f bend %.0f" % [name_, side, -rad_to_deg(atan2(ua.x, -ua.y)), rad_to_deg(atan2(ua.z * z, -ua.y)), rad_to_deg(acos(clampf(ua.dot(fa), -1, 1)))])
+	return q
+
+## The same from angles: the upper arm's extension (+ back) and abduction (+ out), the forearm's
+## pitch from hanging (+ forward) and its outward angle, all in degrees in the chest frame. The hand
+## follows the forearm, relaxed, palm toward the body.
+static func _arm_ang(p: Dictionary, side: String, ext: float, abd: float, fp: float, fo: float) -> Dictionary:
+	var e := deg_to_rad(ext); var a := deg_to_rad(abd); var f := deg_to_rad(fp); var o := deg_to_rad(fo)
+	var ua := Vector3(-sin(e), -cos(e) * cos(a), cos(e) * sin(a)).normalized()
+	var fa := Vector3(sin(f), -cos(f) * cos(o), cos(f) * sin(o)).normalized()
+	var el := ua * Mannequin.UPPER_ARM
+	var h := el + fa * Mannequin.FOREARM
+	var d := h.normalized()
+	var q := _arm_cf(p, side, h, (el - d * el.dot(d)).normalized(), "%s/%s/%s/%s" % [ext, abd, fp, fo])
+	var z := 1.0 if side == "R" else -1.0
+	var chest := Mannequin.turn(p.chest.x, p.chest.y, p.chest.z)
+	var fingers: Vector3 = chest * Vector3(fa.x + .15, fa.y, fa.z * z)
+	var b := Mannequin.along(fingers, chest * Vector3(0, 0, -z))
+	var eu := b.get_euler(EULER_ORDER_YZX)
+	q["palm" + side] = Vector3(-rad_to_deg(eu.z), -rad_to_deg(eu.y), rad_to_deg(eu.x))
+	return q
 
 ## The walk at a given point of its cycle (0 = the right foot lands).
 func _walk(gait: Dictionary, phase: float) -> Dictionary:
