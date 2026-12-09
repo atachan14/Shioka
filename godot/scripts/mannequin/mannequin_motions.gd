@@ -163,8 +163,9 @@ static func attack(command: int, frame: float) -> Dictionary:
 static func stance() -> Dictionary:
 	return pose({
 		"pelvis": Vector3(-4, 42, 0), "waist": Vector3(2, 44, 0), "chest": Vector3(10, 46, 0), "head": Vector3(4, 36, 0),
-		"handR": Vector3(-.22, .97, .08), "handL": Vector3(-.12, .98, -.12),
-		"elbowR": Vector3(-.2, -1, .5), "elbowL": Vector3(-.2, -1, -.5), "open": .4, "straight": .4})
+		"handR": Vector3(-.25, .98, .06), "handL": Vector3(-.17, .99, -.1),
+		"elbowR": Vector3(-.5, -1, .5), "elbowL": Vector3(-.5, -1, -.5),
+		"palmR": Vector3(215, 40, 0), "palmL": Vector3(215, 40, 0), "gripR": .8, "gripL": .8, "open": .4, "straight": .4})
 
 static func idle(time: float) -> Dictionary:
 	var b := sin(time * TAU / 2.4)
