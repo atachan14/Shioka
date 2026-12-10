@@ -188,6 +188,13 @@ static func arm(p: Dictionary, side: String, ext: float, abd: float, fp: float, 
 	q["palm" + side] = Vector3(-rad_to_deg(eu.z), -rad_to_deg(eu.y), rad_to_deg(eu.x))
 	return q
 
+## Turns a hand so the fingers point along `fingers` and the palm faces `facing` (character space).
+static func palm(p: Dictionary, side: String, fingers: Vector3, facing: Vector3) -> Dictionary:
+	var eu := Mannequin.along(fingers, facing).get_euler(EULER_ORDER_YZX)
+	var q := p.duplicate()
+	q["palm" + side] = Vector3(-rad_to_deg(eu.z), -rad_to_deg(eu.y), rad_to_deg(eu.x))
+	return q
+
 ## Sets a hand target and elbow pole given in the chest frame, relative to the shoulder
 ## (x forward, y up, z outward on either side).
 static func arm_at(p: Dictionary, side: String, h: Vector3, pole: Vector3) -> Dictionary:
