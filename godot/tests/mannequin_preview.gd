@@ -96,52 +96,65 @@ func _ready() -> void:
 		# to the left foot, so the stance ends one step (S) further forward. Yaws keep counting down past
 		# -180 so the poses can be blended into one turn.
 		var M := MannequinMotions
-		var S := .22
+		# v2: violent, not a dance. A big step (as long as 6LP's) with the right foot still back; for an
+		# instant the upper body coils down to the back (the viewer's left) with the hips folded; then the
+		# right leg is drawn in and the body unwinds up and forward (the viewer's right), rising like a
+		# hammer throw, and the right palm hits at full stretch. The right leg kicks out, sweeps round and
+		# lands just behind the left foot at the stance's spacing, so the stance ends S further forward.
+		var S := .40
 		var st := M.idle(0.0)
+		var FL := Vector3(.06 + S, .16, -.05)
 		var vars := {"0_stance": st}
-		# 1: the step. Left foot forward, weight going onto it, the right foot drawn in beside the left
-		# ankle; the upper body coils the other way (toward the camera) and the right arm trails back.
-		var k1 := M.pose({"hip": Vector3(.15, .835, -.02), "pelvis": Vector3(6, 50, 0), "waist": Vector3(4, 70, 0), "chest": Vector3(8, 92, 0), "head": Vector3(0, 20, 0),
-			"footL": Vector3(.06 + S, .16, -.05), "toeL": Vector3(0, 6, 0), "kneeL": 20.0,
-			"footR": Vector3(.12, .22, .05), "toeR": Vector3(10, 40, 0), "kneeR": 30.0, "straight": 0.0, "open": .2, "gripR": .3, "gripL": .3}, st)
-		k1 = M.arm(M.arm(k1, "R", 45, 45, -20, 30), "L", -45, 35, 50, 0)
+		# 1: the step lands. Wide and low, the weight going forward; hips folded, the chest pitched down and
+		# tipped over toward the back (roll), both arms hanging low on that side (the hammer at the bottom of its swing).
+		var k1 := M.pose({"hip": Vector3(.16, .74, -.01), "pelvis": Vector3(30, 60, 0), "waist": Vector3(30, 80, 15), "chest": Vector3(25, 95, 32), "head": Vector3(15, 50, 15),
+			"footL": FL, "toeL": Vector3(0, 10, 0), "kneeL": 15.0,
+			"footR": Vector3(-.12, .16, .07), "toeR": Vector3(0, 70, 0), "kneeR": 60.0, "straight": 0.0, "open": 0.0, "gripR": .4, "gripL": .4, "shrugR": -.02, "shrugL": -.02}, st)
+		k1 = M.arm(M.arm(k1, "R", 30, 5, 10, 0), "L", -25, -25, 30, -20)
 		vars["1_step_coil"] = k1
-		# 2: unwinding on the left foot. The pelvis leads, the chest and the straight right arm lag.
-		var k2 := M.pose({"hip": Vector3(.25, .825, -.03), "pelvis": Vector3(6, -10, 0), "waist": Vector3(4, 10, 0), "chest": Vector3(6, 28, 0), "head": Vector3(0, -10, 0),
-			"footL": Vector3(.06 + S, .16, -.05), "toeL": Vector3(0, -15, 0), "kneeL": -10.0,
-			"footR": Vector3(.24, .3, .04), "toeR": Vector3(20, -10, 0), "kneeR": -20.0}, k1)
-		k2 = M.palm(M.arm(M.arm(k2, "R", 45, 85, -45, 85), "L", -50, 30, 90, -30), "R", Vector3(0, 1, 0), Vector3(-1, 0, 0))
-		vars["2_unwind"] = k2
-		# 3: the hit. Chest about -60, the right arm straight out to the side and a little forward, so it
-		# points at the opponent; palm heel forward, fingers up. The left arm tucks in, the right leg is in.
-		var k3 := M.pose({"hip": Vector3(.27, .82, -.03), "pelvis": Vector3(4, -50, 0), "waist": Vector3(4, -58, 0), "chest": Vector3(4, -62, -6), "head": Vector3(0, -25, 0),
-			"footL": Vector3(.06 + S, .16, -.05), "toeL": Vector3(0, -40, 0), "kneeL": -45.0,
-			"footR": Vector3(.24, .34, .0), "toeR": Vector3(20, -50, 0), "kneeR": -50.0}, k2)
-		k3 = M.arm(M.arm(k3, "R", -20, 90, 20, 90), "L", -40, 25, 110, -45)
-		k3 = M.palm(k3, "R", Vector3(.15, 1, 0), Vector3(1, 0, 0))
-		vars["3_hit"] = k3
-		# 4: follow-through. The body keeps turning (back toward the camera), the right leg kicks out
-		# straight and sweeps round; both arms fly out for balance.
-		var k4 := M.pose({"hip": Vector3(.25, .83, -.04), "pelvis": Vector3(0, -130, 0), "waist": Vector3(0, -140, 0), "chest": Vector3(0, -150, 0), "head": Vector3(0, -120, 0),
-			"footL": Vector3(.06 + S, .16, -.05), "toeL": Vector3(0, -120, 0), "kneeL": -125.0,
-			"footR": Vector3(.72, .42, -.45), "toeR": Vector3(-20, -60, 0), "kneeR": -130.0, "straight": .3}, k3)
-		k4 = M.arm(M.arm(k4, "R", 10, 75, -10, 75), "L", 0, 60, 0, 60)
-		vars["4_kick_out"] = k4
-		# 5: coming round. Facing the camera again, the right foot swings in behind and comes down.
-		var k5 := M.pose({"hip": Vector3(.15, .85, -.01), "pelvis": Vector3(4, -250, 0), "waist": Vector3(2, -255, 0), "chest": Vector3(8, -260, 0), "head": Vector3(0, -300, 0),
-			"footL": Vector3(.06 + S, .16, -.05), "toeL": Vector3(0, -250, 0), "kneeL": -250.0,
-			"footR": Vector3(-.12 + S, .24, .1), "toeR": Vector3(10, -280, 0), "kneeR": -280.0, "straight": .2}, k4)
-		k5 = M.arm(M.arm(k5, "R", 20, 35, -10, 20), "L", 15, 35, -10, 20)
-		vars["5_come_round"] = k5
-		# 6: the stance again, one step forward, yaws 360 lower.
-		var k6 := st.duplicate()
+		# 2: the right leg is drawn in to the left; still low, the pelvis already turning left.
+		var k2 := M.pose({"hip": Vector3(.38, .76, -.03), "pelvis": Vector3(26, 20, 0), "waist": Vector3(28, 55, 10), "chest": Vector3(22, 80, 22), "head": Vector3(12, 25, 10),
+			"toeL": Vector3(0, -5, 0), "kneeL": 0.0,
+			"footR": Vector3(.36, .28, .06), "toeR": Vector3(20, 20, 0), "kneeR": 10.0}, k1)
+		k2 = M.arm(M.arm(k2, "R", 60, 40, -20, 40), "L", 0, 30, 50, 0)
+		vars["2_draw_in"] = k2
+		# 3: rising and unwinding. The pelvis leads round, the chest comes up, the straight right arm trails.
+		var k3 := M.pose({"hip": Vector3(.42, .82, -.04), "pelvis": Vector3(8, -30, 0), "waist": Vector3(8, -5, 0), "chest": Vector3(8, 25, -10), "head": Vector3(0, -20, 0),
+			"toeL": Vector3(0, -30, 0), "kneeL": -30.0,
+			"footR": Vector3(.44, .34, .02), "toeR": Vector3(20, -20, 0), "kneeR": -30.0}, k2)
+		k3 = M.palm(M.arm(M.arm(k3, "R", 50, 95, -50, 95), "L", -50, 30, 100, -30), "R", Vector3(0, 1, 0), Vector3(-1, 0, 0))
+		vars["3_rise"] = k3
+		# 4: the hit at full stretch: tall on the left leg, leaning back a little, the right arm straight
+		# out and slightly up toward the opponent, palm heel forward, fingers up; the left arm pulled in.
+		var k4 := M.pose({"hip": Vector3(.44, .86, -.04), "pelvis": Vector3(-4, -60, 0), "waist": Vector3(-6, -70, 0), "chest": Vector3(-8, -75, -14), "head": Vector3(-6, -30, 0),
+			"toeL": Vector3(0, -55, 0), "kneeL": -55.0, "straight": .5,
+			"footR": Vector3(.46, .38, .0), "toeR": Vector3(20, -60, 0), "kneeR": -60.0}, k3)
+		k4 = M.arm(M.arm(k4, "R", -20, 100, 20, 100), "L", -45, 20, 120, -50)
+		k4 = M.palm(k4, "R", Vector3(.15, 1, 0), Vector3(1, 0, 0))
+		vars["4_hit"] = k4
+		# 5: follow-through. Still turning, the right leg flung out straight and high, the body leaning
+		# away from it, the arms thrown wide.
+		var k5 := M.pose({"hip": Vector3(.4, .84, -.06), "pelvis": Vector3(0, -140, 15), "waist": Vector3(0, -150, 15), "chest": Vector3(0, -160, 20), "head": Vector3(0, -130, 0),
+			"toeL": Vector3(0, -130, 0), "kneeL": -135.0, "straight": .6,
+			"footR": Vector3(.95, .6, -.5), "toeR": Vector3(-30, -70, 0), "kneeR": -140.0}, k4)
+		k5 = M.arm(M.arm(k5, "R", 20, 90, -20, 90), "L", -10, 80, 10, 80)
+		vars["5_kick_out"] = k5
+		# 6: round again; the right foot lands just behind the left at the stance's spacing.
+		var fr: Vector3 = FL + (st.footR - st.footL)
+		var k6 := M.pose({"hip": Vector3(.3 + .04, .83, 0), "pelvis": Vector3(6, -290, 0), "waist": Vector3(2, -300, 0), "chest": Vector3(8, -305, 0), "head": Vector3(0, -330, 0),
+			"toeL": Vector3(0, -300, 0), "kneeL": -310.0, "straight": .2,
+			"footR": fr, "toeR": Vector3(0, -330, 0), "kneeR": -330.0}, k5)
+		k6 = M.arm(M.arm(k6, "R", 25, 35, -15, 20), "L", 15, 30, -10, 20)
+		vars["6_land_behind"] = k6
+		# 7: the stance again, S forward, yaws 360 lower.
+		var k7 := st.duplicate()
 		for key in ["hip", "footL", "footR", "handL", "handR"]:
-			k6[key] = st[key] + Vector3(S, 0, 0)
+			k7[key] = st[key] + Vector3(S, 0, 0)
 		for key in ["pelvis", "waist", "chest", "head", "toeL", "toeR"]:
-			k6[key] = st[key] - Vector3(0, 360, 0)
-		k6.kneeL = st.kneeL - 360.0
-		k6.kneeR = st.kneeR - 360.0
-		vars["6_stance_fwd"] = k6
+			k7[key] = st[key] - Vector3(0, 360, 0)
+		k7.kneeL = st.kneeL - 360.0
+		k7.kneeR = st.kneeR - 360.0
+		vars["7_stance_fwd"] = k7
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
 			body.reset_hair()
