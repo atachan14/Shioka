@@ -134,17 +134,20 @@ func _ready() -> void:
 			vars = {}
 			for n: String in k1v:
 				vars["1" + n] = M.arm(M.arm(M.pose(k1v[n], k1), "R", 5, 85, -5, 85), "L", -20, 25, 60, -10)
-		# 2: the right leg is drawn in to the left; still low, the pelvis already turning left.
-		var k2 := M.pose({"hip": Vector3(.36, .68, -.03), "pelvis": Vector3(20, 15, 0), "waist": Vector3(25, 60, 0), "chest": Vector3(30, 95, 0), "head": Vector3(15, 20, 0),
-			"toeL": Vector3(0, -5, 0), "kneeL": 0.0,
-			"footR": Vector3(.3, .22, .08), "toeR": Vector3(20, 20, 0), "kneeR": 10.0}, k1)
-		k2 = M.arm(M.arm(k2, "R", -10, 70, 10, 70), "L", 40, 20, 80, 0)
+		# 2 (v8): from the C+D step. Still low on the left leg, the right foot drawn in beside it; the pelvis
+		# starts round to the left first while the chest stays coiled down to the back (the body wrung like
+		# a towel), the face up to the opponent. The right arm still trails wide behind.
+		var k2 := M.pose({"hip": Vector3(.36, .66, -.02), "pelvis": Vector3(6, 65, 0), "waist": Vector3(10, 100, 20), "chest": Vector3(14, 125, 38), "head": Vector3(-18, 25, 15),
+			"toeL": Vector3(0, 60, 0), "kneeL": 60.0,
+			"footR": Vector3(.32, .2, .1), "toeR": Vector3(15, 70, 0), "kneeR": 70.0}, k1)
+		k2 = M.arm(M.arm(k2, "R", 20, 80, -10, 80), "L", 20, 30, 90, 0)
 		vars["2_draw_in"] = k2
-		# 3: rising and unwinding. The pelvis leads round, the chest comes up, the straight right arm trails.
-		var k3 := M.pose({"hip": Vector3(.42, .8, -.04), "pelvis": Vector3(5, -30, -10), "waist": Vector3(0, -5, -15), "chest": Vector3(-10, 25, -25), "head": Vector3(-10, -20, 0),
-			"toeL": Vector3(0, -30, 0), "kneeL": -30.0,
-			"footR": Vector3(.36, .42, .0), "toeR": Vector3(20, -20, 0), "kneeR": -30.0}, k2)
-		k3 = M.palm(M.arm(M.arm(k3, "R", 50, 95, -50, 95), "L", -50, 30, 100, -30), "R", Vector3(0, 1, 0), Vector3(-1, 0, 0))
+		# 3 (v8): rising and unwinding from the hips up; the chest comes up out of the coil, tilting from
+		# down-back to up-forward; the straight right arm swung round behind, the right knee coming up.
+		var k3 := M.pose({"hip": Vector3(.38, .75, -.04), "pelvis": Vector3(2, 10, -15), "waist": Vector3(0, 45, -35), "chest": Vector3(-5, 75, -50), "head": Vector3(-15, -5, -15),
+			"toeL": Vector3(0, 5, 0), "kneeL": 15.0, "straight": .2,
+			"footR": Vector3(.4, .36, .04), "toeR": Vector3(20, 0, 0), "kneeR": 0.0}, k2)
+		k3 = M.palm(M.arm(M.arm(k3, "R", 40, 70, -20, 70), "L", 10, 15, 130, 10), "R", Vector3(0, 1, 0), Vector3(-1, 0, 0))
 		vars["3_rise"] = k3
 		# 4: the hit at full stretch: tall on the left leg, leaning back a little, the right arm straight
 		# out and slightly up toward the opponent, palm heel forward, fingers up; the left arm pulled in.
