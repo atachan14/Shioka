@@ -125,6 +125,10 @@ func _ready() -> void:
 				"B_twist_more": {"pelvis": Vector3(2, 105, 0), "waist": Vector3(4, 125, 8), "chest": Vector3(6, 145, 20), "head": Vector3(-12, 50, 5)},
 				"C_tilt_more": {"pelvis": Vector3(2, 110, 5), "waist": Vector3(6, 118, 22), "chest": Vector3(10, 125, 45), "head": Vector3(-15, 45, 20)},
 				"D_lower": {"hip": Vector3(.14, .65, 0), "pelvis": Vector3(4, 100, 0), "waist": Vector3(8, 115, 15), "chest": Vector3(12, 132, 32), "head": Vector3(-18, 42, 10), "kneeL": 112.0, "kneeR": 110.0, "toeL": Vector3(0, 112, 0), "toeR": Vector3(0, 110, 0)},
+				"E_BC": {"pelvis": Vector3(2, 108, 3), "waist": Vector3(5, 125, 18), "chest": Vector3(8, 145, 40), "head": Vector3(-14, 50, 15)},
+				"F_BD": {"hip": Vector3(.14, .65, 0), "kneeL": 112.0, "kneeR": 110.0, "toeL": Vector3(0, 112, 0), "toeR": Vector3(0, 110, 0), "pelvis": Vector3(4, 103, 0), "waist": Vector3(6, 125, 10), "chest": Vector3(8, 148, 22), "head": Vector3(-18, 50, 5)},
+				"G_CD": {"hip": Vector3(.14, .65, 0), "kneeL": 112.0, "kneeR": 110.0, "toeL": Vector3(0, 112, 0), "toeR": Vector3(0, 110, 0), "pelvis": Vector3(4, 108, 5), "waist": Vector3(8, 120, 22), "chest": Vector3(12, 130, 45), "head": Vector3(-20, 45, 20)},
+				"H_BCD": {"hip": Vector3(.14, .65, 0), "kneeL": 112.0, "kneeR": 110.0, "toeL": Vector3(0, 112, 0), "toeR": Vector3(0, 110, 0), "pelvis": Vector3(4, 106, 3), "waist": Vector3(6, 125, 18), "chest": Vector3(10, 145, 40), "head": Vector3(-20, 50, 15)},
 			}
 			vars = {}
 			for n: String in k1v:
