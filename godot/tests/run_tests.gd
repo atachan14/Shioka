@@ -188,7 +188,7 @@ func test_gatling_6lp() -> void:
 	expect(started.get(Sk.Cmd.FORWARD_HEAVY, -1) > 13, "6LP -> 6HP chains")
 	eq(m.player.chain_count, 2, "two chains counted")
 	var seq: Array = m.player.data.find(Sk.Cmd.FORWARD_LIGHT).sprites
-	eq(seq.size(), 3, "6LP has its three drawings")
+	eq(seq.size(), 4, "6LP has its four drawings")
 
 func test_5hk_length() -> void:
 	var r := new_match(4.0)

@@ -790,5 +790,17 @@
   ],
   "ppu": 700.0,
   "source": "Generated (Gemini) from the 6LP mannequin pose guides and the flat-chest Neutral"
+ },
+ "res://assets/awari/Skill/6LP/Sprite/04-recover.png": {
+  "size": [
+   1400,
+   1536
+  ],
+  "pivot": [
+   0.40214285714285714,
+   0.0234375
+  ],
+  "ppu": 700.0,
+  "source": "Generated (Gemini) from the 6LP mannequin pose guides and the flat-chest Neutral"
  }
 }
