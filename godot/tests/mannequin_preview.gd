@@ -105,44 +105,46 @@ func _ready() -> void:
 		var st := M.idle(0.0)
 		var FL := Vector3(.06 + S, .16, -.05)
 		var vars := {"0_stance": st}
+		# v4: like KOF2002's Angel, the whole body carries the energy: low and leaning into the coil, a long
+		# diagonal line from the left foot to the palm at the hit, the leg flung high, a low landing.
 		# 1: the step lands (v3). The hips close: the pelvis stays side-on and the thighs turn in, the
 		# planted left leg a wall; the upper body twists the other way (toward the camera and back) for the
 		# coil, not folded. The right arm opens wide to the back, the left hand anywhere in front.
-		var k1 := M.pose({"hip": Vector3(.18, .8, -.01), "pelvis": Vector3(10, 35, 0), "waist": Vector3(5, 80, 0), "chest": Vector3(5, 110, -5), "head": Vector3(5, 30, 0),
+		var k1 := M.pose({"hip": Vector3(.2, .72, -.01), "pelvis": Vector3(18, 35, 0), "waist": Vector3(15, 80, 0), "chest": Vector3(15, 110, -15), "head": Vector3(10, 30, 0),
 			"footL": FL, "toeL": Vector3(0, 25, 0), "kneeL": 45.0,
-			"footR": Vector3(-.12, .16, .07), "toeR": Vector3(0, 70, 0), "kneeR": 40.0, "straight": 0.0, "open": 0.0, "gripR": .3, "gripL": .4, "shrugR": -.02, "shrugL": -.02}, st)
+			"footR": Vector3(-.2, .16, .07), "toeR": Vector3(0, 70, 0), "kneeR": 40.0, "straight": 0.0, "open": 0.0, "gripR": .3, "gripL": .4, "shrugR": -.02, "shrugL": -.02}, st)
 		k1 = M.arm(M.arm(k1, "R", 5, 85, -5, 85), "L", -20, 25, 60, -10)
 		vars["1_step_coil"] = k1
 		# 2: the right leg is drawn in to the left; still low, the pelvis already turning left.
-		var k2 := M.pose({"hip": Vector3(.38, .78, -.03), "pelvis": Vector3(10, 15, 0), "waist": Vector3(8, 60, 0), "chest": Vector3(8, 100, 0), "head": Vector3(6, 20, 0),
+		var k2 := M.pose({"hip": Vector3(.36, .68, -.03), "pelvis": Vector3(20, 15, 0), "waist": Vector3(25, 60, 0), "chest": Vector3(30, 95, 0), "head": Vector3(15, 20, 0),
 			"toeL": Vector3(0, -5, 0), "kneeL": 0.0,
-			"footR": Vector3(.36, .28, .06), "toeR": Vector3(20, 20, 0), "kneeR": 10.0}, k1)
-		k2 = M.arm(M.arm(k2, "R", 60, 40, -20, 40), "L", 0, 30, 50, 0)
+			"footR": Vector3(.3, .22, .08), "toeR": Vector3(20, 20, 0), "kneeR": 10.0}, k1)
+		k2 = M.arm(M.arm(k2, "R", -10, 70, 10, 70), "L", 40, 20, 80, 0)
 		vars["2_draw_in"] = k2
 		# 3: rising and unwinding. The pelvis leads round, the chest comes up, the straight right arm trails.
-		var k3 := M.pose({"hip": Vector3(.42, .82, -.04), "pelvis": Vector3(8, -30, 0), "waist": Vector3(8, -5, 0), "chest": Vector3(8, 25, -10), "head": Vector3(0, -20, 0),
+		var k3 := M.pose({"hip": Vector3(.42, .8, -.04), "pelvis": Vector3(5, -30, -10), "waist": Vector3(0, -5, -15), "chest": Vector3(-10, 25, -25), "head": Vector3(-10, -20, 0),
 			"toeL": Vector3(0, -30, 0), "kneeL": -30.0,
-			"footR": Vector3(.44, .34, .02), "toeR": Vector3(20, -20, 0), "kneeR": -30.0}, k2)
+			"footR": Vector3(.36, .42, .0), "toeR": Vector3(20, -20, 0), "kneeR": -30.0}, k2)
 		k3 = M.palm(M.arm(M.arm(k3, "R", 50, 95, -50, 95), "L", -50, 30, 100, -30), "R", Vector3(0, 1, 0), Vector3(-1, 0, 0))
 		vars["3_rise"] = k3
 		# 4: the hit at full stretch: tall on the left leg, leaning back a little, the right arm straight
 		# out and slightly up toward the opponent, palm heel forward, fingers up; the left arm pulled in.
-		var k4 := M.pose({"hip": Vector3(.44, .86, -.04), "pelvis": Vector3(-4, -60, 0), "waist": Vector3(-6, -70, 0), "chest": Vector3(-8, -75, -14), "head": Vector3(-6, -30, 0),
-			"toeL": Vector3(0, -55, 0), "kneeL": -55.0, "straight": .5,
-			"footR": Vector3(.46, .38, .0), "toeR": Vector3(20, -60, 0), "kneeR": -60.0}, k3)
-		k4 = M.arm(M.arm(k4, "R", -20, 100, 20, 100), "L", -45, 20, 120, -50)
+		var k4 := M.pose({"hip": Vector3(.4, .88, -.04), "pelvis": Vector3(-10, -60, -15), "waist": Vector3(-15, -70, -20), "chest": Vector3(-20, -75, -30), "head": Vector3(-10, -30, 0),
+			"toeL": Vector3(0, -55, 0), "kneeL": -55.0, "straight": .8,
+			"footR": Vector3(.62, .55, -.05), "toeR": Vector3(20, -60, 0), "kneeR": -60.0}, k3)
+		k4 = M.arm(M.arm(k4, "R", -20, 85, 20, 85), "L", -60, 10, 140, -60)
 		k4 = M.palm(k4, "R", Vector3(.15, 1, 0), Vector3(1, 0, 0))
 		vars["4_hit"] = k4
 		# 5: follow-through. Still turning, the right leg flung out straight and high, the body leaning
 		# away from it, the arms thrown wide.
-		var k5 := M.pose({"hip": Vector3(.4, .84, -.06), "pelvis": Vector3(0, -140, 15), "waist": Vector3(0, -150, 15), "chest": Vector3(0, -160, 20), "head": Vector3(0, -130, 0),
+		var k5 := M.pose({"hip": Vector3(.38, .84, -.06), "pelvis": Vector3(0, -140, 30), "waist": Vector3(0, -150, 35), "chest": Vector3(0, -160, 40), "head": Vector3(0, -130, 10),
 			"toeL": Vector3(0, -130, 0), "kneeL": -135.0, "straight": .6,
-			"footR": Vector3(.95, .6, -.5), "toeR": Vector3(-30, -70, 0), "kneeR": -140.0}, k4)
-		k5 = M.arm(M.arm(k5, "R", 20, 90, -20, 90), "L", -10, 80, 10, 80)
+			"footR": Vector3(.9, .95, -.45), "toeR": Vector3(-30, -70, 0), "kneeR": -140.0}, k4)
+		k5 = M.arm(M.arm(k5, "R", 30, 100, -30, 100), "L", 20, 60, -20, 60)
 		vars["5_kick_out"] = k5
 		# 6: round again; the right foot lands just behind the left at the stance's spacing.
 		var fr: Vector3 = FL + (st.footR - st.footL)
-		var k6 := M.pose({"hip": Vector3(.3 + .04, .83, 0), "pelvis": Vector3(6, -290, 0), "waist": Vector3(2, -300, 0), "chest": Vector3(8, -305, 0), "head": Vector3(0, -330, 0),
+		var k6 := M.pose({"hip": Vector3(.3 + .06, .74, 0), "pelvis": Vector3(12, -290, 0), "waist": Vector3(15, -300, 0), "chest": Vector3(20, -305, 0), "head": Vector3(0, -330, 0),
 			"toeL": Vector3(0, -300, 0), "kneeL": -310.0, "straight": .2,
 			"footR": fr, "toeR": Vector3(0, -330, 0), "kneeR": -330.0}, k5)
 		k6 = M.arm(M.arm(k6, "R", 25, 35, -15, 20), "L", 15, 30, -10, 20)
