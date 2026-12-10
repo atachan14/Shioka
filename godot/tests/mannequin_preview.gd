@@ -118,6 +118,17 @@ func _ready() -> void:
 			"footR": Vector3(-.3, .16, .04), "toeR": Vector3(0, 105, 0), "kneeR": 105.0, "straight": 0.0, "open": 0.0, "gripR": .3, "gripL": .4, "shrugR": -.02, "shrugL": -.02}, st)
 		k1 = M.arm(M.arm(k1, "R", 5, 85, -5, 85), "L", -20, 25, 60, -10)
 		vars["1_step_coil"] = k1
+		# "5HPvar k1": only variants of pose 1 (the pelvis turned with the knees, the face looking up a little).
+		if args.size() > 2 and args[2] == "k1":
+			var k1v := {
+				"A_pelvis105": {"pelvis": Vector3(2, 105, 0), "waist": Vector3(6, 115, 12), "chest": Vector3(10, 128, 30), "head": Vector3(-8, 45, 8)},
+				"B_twist_more": {"pelvis": Vector3(2, 105, 0), "waist": Vector3(4, 125, 8), "chest": Vector3(6, 145, 20), "head": Vector3(-12, 50, 5)},
+				"C_tilt_more": {"pelvis": Vector3(2, 110, 5), "waist": Vector3(6, 118, 22), "chest": Vector3(10, 125, 45), "head": Vector3(-15, 45, 20)},
+				"D_lower": {"hip": Vector3(.14, .65, 0), "pelvis": Vector3(4, 100, 0), "waist": Vector3(8, 115, 15), "chest": Vector3(12, 132, 32), "head": Vector3(-18, 42, 10), "kneeL": 112.0, "kneeR": 110.0, "toeL": Vector3(0, 112, 0), "toeR": Vector3(0, 110, 0)},
+			}
+			vars = {}
+			for n: String in k1v:
+				vars["1" + n] = M.arm(M.arm(M.pose(k1v[n], k1), "R", 5, 85, -5, 85), "L", -20, 25, 60, -10)
 		# 2: the right leg is drawn in to the left; still low, the pelvis already turning left.
 		var k2 := M.pose({"hip": Vector3(.36, .68, -.03), "pelvis": Vector3(20, 15, 0), "waist": Vector3(25, 60, 0), "chest": Vector3(30, 95, 0), "head": Vector3(15, 20, 0),
 			"toeL": Vector3(0, -5, 0), "kneeL": 0.0,
@@ -162,6 +173,8 @@ func _ready() -> void:
 		k7.kneeR = st.kneeR - 360.0
 		vars["7_stance_fwd"] = k7
 		for name_: String in vars:
+			if args.size() > 2 and args[2] == "k1" and not name_.begins_with("1"):
+				continue
 			body.apply_pose(vars[name_])
 			body.reset_hair()
 			await RenderingServer.frame_post_draw
