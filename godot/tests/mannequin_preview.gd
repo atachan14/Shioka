@@ -105,15 +105,16 @@ func _ready() -> void:
 		var st := M.idle(0.0)
 		var FL := Vector3(.06 + S, .16, -.05)
 		var vars := {"0_stance": st}
-		# 1: the step lands. Wide and low, the weight going forward; hips folded, the chest pitched down and
-		# tipped over toward the back (roll), both arms hanging low on that side (the hammer at the bottom of its swing).
-		var k1 := M.pose({"hip": Vector3(.16, .74, -.01), "pelvis": Vector3(30, 60, 0), "waist": Vector3(30, 80, 15), "chest": Vector3(25, 95, 32), "head": Vector3(15, 50, 15),
-			"footL": FL, "toeL": Vector3(0, 10, 0), "kneeL": 15.0,
-			"footR": Vector3(-.12, .16, .07), "toeR": Vector3(0, 70, 0), "kneeR": 60.0, "straight": 0.0, "open": 0.0, "gripR": .4, "gripL": .4, "shrugR": -.02, "shrugL": -.02}, st)
-		k1 = M.arm(M.arm(k1, "R", 30, 5, 10, 0), "L", -25, -25, 30, -20)
+		# 1: the step lands (v3). The hips close: the pelvis stays side-on and the thighs turn in, the
+		# planted left leg a wall; the upper body twists the other way (toward the camera and back) for the
+		# coil, not folded. The right arm opens wide to the back, the left hand anywhere in front.
+		var k1 := M.pose({"hip": Vector3(.18, .8, -.01), "pelvis": Vector3(10, 35, 0), "waist": Vector3(5, 80, 0), "chest": Vector3(5, 110, -5), "head": Vector3(5, 30, 0),
+			"footL": FL, "toeL": Vector3(0, 25, 0), "kneeL": 45.0,
+			"footR": Vector3(-.12, .16, .07), "toeR": Vector3(0, 70, 0), "kneeR": 40.0, "straight": 0.0, "open": 0.0, "gripR": .3, "gripL": .4, "shrugR": -.02, "shrugL": -.02}, st)
+		k1 = M.arm(M.arm(k1, "R", 5, 85, -5, 85), "L", -20, 25, 60, -10)
 		vars["1_step_coil"] = k1
 		# 2: the right leg is drawn in to the left; still low, the pelvis already turning left.
-		var k2 := M.pose({"hip": Vector3(.38, .76, -.03), "pelvis": Vector3(26, 20, 0), "waist": Vector3(28, 55, 10), "chest": Vector3(22, 80, 22), "head": Vector3(12, 25, 10),
+		var k2 := M.pose({"hip": Vector3(.38, .78, -.03), "pelvis": Vector3(10, 15, 0), "waist": Vector3(8, 60, 0), "chest": Vector3(8, 100, 0), "head": Vector3(6, 20, 0),
 			"toeL": Vector3(0, -5, 0), "kneeL": 0.0,
 			"footR": Vector3(.36, .28, .06), "toeR": Vector3(20, 20, 0), "kneeR": 10.0}, k1)
 		k2 = M.arm(M.arm(k2, "R", 60, 40, -20, 40), "L", 0, 30, 50, 0)
