@@ -110,9 +110,12 @@ func _ready() -> void:
 		# 1: the step lands (v3). The hips close: the pelvis stays side-on and the thighs turn in, the
 		# planted left leg a wall; the upper body twists the other way (toward the camera and back) for the
 		# coil, not folded. The right arm opens wide to the back, the left hand anywhere in front.
-		var k1 := M.pose({"hip": Vector3(.2, .72, -.01), "pelvis": Vector3(18, 35, 0), "waist": Vector3(15, 85, 15), "chest": Vector3(15, 110, 35), "head": Vector3(10, 40, 10),
-			"footL": FL, "toeL": Vector3(0, 45, 0), "kneeL": 120.0,
-			"footR": Vector3(-.2, .16, .07), "toeR": Vector3(0, 70, 0), "kneeR": 100.0, "straight": 0.0, "open": 0.0, "gripR": .3, "gripL": .4, "shrugR": -.02, "shrugL": -.02}, st)
+		# v6: the legs and hips from 6LP's held push, a little lower (the pelvis facing the camera, no fold);
+		# both knees turned slightly back with the toes the same way; the chest twisted back and tilted down
+		# to the back.
+		var k1 := M.pose({"hip": Vector3(.14, .7, 0), "pelvis": Vector3(2, 84, 0), "waist": Vector3(6, 100, 12), "chest": Vector3(10, 118, 30), "head": Vector3(10, 40, 10),
+			"footL": FL, "toeL": Vector3(0, 108, 0), "kneeL": 108.0,
+			"footR": Vector3(-.3, .16, .04), "toeR": Vector3(0, 105, 0), "kneeR": 105.0, "straight": 0.0, "open": 0.0, "gripR": .3, "gripL": .4, "shrugR": -.02, "shrugL": -.02}, st)
 		k1 = M.arm(M.arm(k1, "R", 5, 85, -5, 85), "L", -20, 25, 60, -10)
 		vars["1_step_coil"] = k1
 		# 2: the right leg is drawn in to the left; still low, the pelvis already turning left.
