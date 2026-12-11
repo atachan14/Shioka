@@ -115,19 +115,19 @@ func _ready() -> void:
 			"handR": Vector3(.5, .06, -.42), "elbowR": Vector3(.6, .3, -1), "palmR": Vector3(90, 0, 0),
 			"handL": Vector3(.1, .06, -.42), "elbowL": Vector3(-.6, .3, -1), "palmL": Vector3(90, 0, 0)}, k1)
 		vars["2_split_hit"] = k2
-		# 2b (v5): the hands re-plant close to the body under the shoulders, the back rounds, the hips lift a
+		# 2b (v5): the hands re-plant, crossed, close to the body under the shoulders, the back rounds, the hips lift a
 		# little and the legs start to close, so the weight goes onto the arms before the handstand.
 		var k2b := M.pose({"hip": Vector3(.3, .32, -.02), "pelvis": Vector3(55, -90, 0), "waist": Vector3(85, -90, 0), "chest": Vector3(100, -90, 0), "head": Vector3(60, -20, 0),
 			"footR": Vector3(.8, .12, 0), "kneeR": -90.0, "footL": Vector3(-.2, .12, 0), "kneeL": -90.0, "straight": .8,
-			"handR": Vector3(.4, .06, -.22), "elbowR": Vector3(1, .2, -.3), "palmR": Vector3(90, 0, 0),
-			"handL": Vector3(.22, .06, -.22), "elbowL": Vector3(-1, .2, -.3), "palmL": Vector3(90, 0, 0)}, k2)
+			"handR": Vector3(.24, .06, -.22), "elbowR": Vector3(1, .2, -.3), "palmR": Vector3(90, 0, 0),
+			"handL": Vector3(.38, .06, -.22), "elbowL": Vector3(-1, .2, -.3), "palmL": Vector3(90, 0, 0)}, k2)
 		vars["2b_plant"] = k2b
 		# 3: the hands push off; hips up over the hands, the legs closing as they swing up (handstand-like).
 		var k3 := M.pose({"hip": Vector3(.32, .96, -.25), "pelvis": Vector3(150, -70, -20), "waist": Vector3(158, -70, -15), "chest": Vector3(162, -70, -10), "head": Vector3(150, -60, 0),
 			"footR": Vector3(.8, 1.45, -.2), "toeR": Vector3(0, -70, 0), "kneeR": -70.0,
 			"footL": Vector3(.4, 1.62, -.2), "toeL": Vector3(0, -70, 0), "kneeL": -70.0, "straight": .5,
-			"handR": Vector3(.4, .06, -.3), "elbowR": Vector3(1, 0, 0), "palmR": Vector3(90, 0, 0),
-			"handL": Vector3(.24, .06, -.3), "elbowL": Vector3(-1, 0, 0), "palmL": Vector3(90, 0, 0)}, k2b)
+			"handR": Vector3(.26, .06, -.3), "elbowR": Vector3(1, 0, 0), "palmR": Vector3(90, 0, 0),
+			"handL": Vector3(.38, .06, -.3), "elbowL": Vector3(-1, 0, 0), "palmL": Vector3(90, 0, 0)}, k2b)
 		vars["3_handstand"] = k3
 		# 3b: coming down out of the handstand, side-on and still turning; the arms uncrossing, legs tucking.
 		var k3b := M.pose({"hip": Vector3(.32, .95, -.1), "pelvis": Vector3(60, -50, 0), "waist": Vector3(50, -45, 0), "chest": Vector3(40, -40, 0), "head": Vector3(20, -20, 0),
