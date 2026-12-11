@@ -101,29 +101,35 @@ func _ready() -> void:
 		# (hidden by the body). Then the hands push off into a handstand-like jump, the arms uncross to
 		# add a turn, and she lands facing the opponent again.
 		# 1: low, the legs closed, turning her back to the camera.
-		var k1 := M.pose({"hip": Vector3(.05, .34, 0), "pelvis": Vector3(30, -60, 0), "waist": Vector3(40, -65, 0), "chest": Vector3(40, -70, 0), "head": Vector3(10, -30, 0),
-			"footR": Vector3(.12, .16, .03), "toeR": Vector3(0, -40, 0), "kneeR": -40.0,
-			"footL": Vector3(.0, .16, -.03), "toeL": Vector3(0, -40, 0), "kneeL": -40.0}, cr)
-		k1 = M.arm(M.arm(k1, "R", -30, 20, 60, 0), "L", -30, 20, 60, 0)
+		var k1 := M.pose({"hip": Vector3(.05, .27, 0), "pelvis": Vector3(35, -60, 0), "waist": Vector3(55, -65, 0), "chest": Vector3(60, -70, 0), "head": Vector3(35, -35, 0),
+			"footR": Vector3(.12, .16, .05), "toeR": Vector3(0, -85, 0), "kneeR": -95.0,
+			"footL": Vector3(.0, .16, -.05), "toeL": Vector3(0, -35, 0), "kneeL": -25.0}, cr)
+		k1 = M.pose({"handR": Vector3(.24, .3, -.16), "elbowR": Vector3(1, 0, 0), "palmR": Vector3(90, 0, 0), "handL": Vector3(.08, .3, -.16), "elbowL": Vector3(-1, 0, 0), "palmL": Vector3(90, 0, 0)}, k1)
 		vars["1_closed"] = k1
 		# 2: the split (the hit, an instant): folded forward, the crossed hands on the floor.
-		var k2 := M.pose({"hip": Vector3(.3, .2, 0), "pelvis": Vector3(40, -90, 0), "waist": Vector3(60, -90, 0), "chest": Vector3(70, -90, 0), "head": Vector3(40, -40, 0),
+		var k2 := M.pose({"hip": Vector3(.3, .2, 0), "pelvis": Vector3(40, -90, 0), "waist": Vector3(65, -90, 0), "chest": Vector3(80, -90, 0), "head": Vector3(75, -60, 0),
 			"footR": Vector3(1.08, .1, 0), "toeR": Vector3(-60, 0, 0), "kneeR": -90.0,
 			"footL": Vector3(-.48, .1, 0), "toeL": Vector3(-60, 180, 0), "kneeL": -90.0, "straight": 1.0,
 			"handR": Vector3(.24, .06, -.4), "elbowR": Vector3(.3, .3, -1), "palmR": Vector3(90, 0, 0),
 			"handL": Vector3(.36, .06, -.4), "elbowL": Vector3(-.3, .3, -1), "palmL": Vector3(90, 0, 0)}, k1)
 		vars["2_split_hit"] = k2
 		# 3: the hands push off; hips up over the hands, the legs closing as they swing up (handstand-like).
-		var k3 := M.pose({"hip": Vector3(.3, .98, -.25), "pelvis": Vector3(150, -70, 0), "waist": Vector3(160, -70, 0), "chest": Vector3(165, -70, 0), "head": Vector3(150, -60, 0),
-			"footR": Vector3(.4, 1.7, -.2), "toeR": Vector3(0, -70, 0), "kneeR": -70.0,
-			"footL": Vector3(.2, 1.65, -.2), "toeL": Vector3(0, -70, 0), "kneeL": -70.0, "straight": .5,
+		var k3 := M.pose({"hip": Vector3(.32, .96, -.25), "pelvis": Vector3(150, -70, -20), "waist": Vector3(158, -70, -15), "chest": Vector3(162, -70, -10), "head": Vector3(150, -60, 0),
+			"footR": Vector3(.8, 1.45, -.2), "toeR": Vector3(0, -70, 0), "kneeR": -70.0,
+			"footL": Vector3(.4, 1.62, -.2), "toeL": Vector3(0, -70, 0), "kneeL": -70.0, "straight": .5,
 			"handR": Vector3(.26, .06, -.35), "elbowR": Vector3(1, 0, 0), "palmR": Vector3(90, 0, 0),
 			"handL": Vector3(.36, .06, -.35), "elbowL": Vector3(-1, 0, 0), "palmL": Vector3(90, 0, 0)}, k2)
 		vars["3_handstand"] = k3
+		# 3b: coming down out of the handstand, side-on and still turning; the arms uncrossing, legs tucking.
+		var k3b := M.pose({"hip": Vector3(.32, .95, -.1), "pelvis": Vector3(60, -50, 0), "waist": Vector3(50, -45, 0), "chest": Vector3(40, -40, 0), "head": Vector3(20, -20, 0),
+			"footR": Vector3(.5, .72, -.08), "toeR": Vector3(0, -40, 0), "kneeR": -40.0,
+			"footL": Vector3(.28, .78, -.12), "toeL": Vector3(0, -40, 0), "kneeL": -40.0, "straight": 0.0}, k3)
+		k3b = M.arm(M.arm(k3b, "R", -70, 70, 20, 60), "L", 50, 70, -10, 60)
+		vars["3b_side_turn"] = k3b
 		# 4: in the air, upright again and turning back toward the opponent, the arms flung open, knees tucked.
 		var k4 := M.pose({"hip": Vector3(.25, .82, 0), "pelvis": Vector3(10, -10, 0), "waist": Vector3(10, 0, 0), "chest": Vector3(5, 10, 0), "head": Vector3(10, 10, 0),
 			"footR": Vector3(.3, .4, .08), "toeR": Vector3(30, 0, 0), "kneeR": 0.0,
-			"footL": Vector3(.15, .42, -.08), "toeL": Vector3(30, 0, 0), "kneeL": 0.0, "straight": 0.0}, k3)
+			"footL": Vector3(.15, .42, -.08), "toeL": Vector3(30, 0, 0), "kneeL": 0.0, "straight": 0.0}, k3b)
 		k4 = M.arm(M.arm(k4, "R", 0, 110, -20, 100), "L", 0, 110, -20, 100)
 		vars["4_air_turn"] = k4
 		# 5: landed in the crouch, facing the opponent.
