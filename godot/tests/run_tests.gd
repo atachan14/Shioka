@@ -211,9 +211,9 @@ func test_2hk_travel() -> void:
 			at_hit = m.player.position().x - x0
 		if end < 0 and t > 2 and m.player.phase != Sk.Phase.ATTACK:
 			end = t
-	near(at_hit, .3, .02, "2HK has slid 0.3 m forward by the hit")
-	near(m.player.position().x - x0, .45, .02, "2HK ends 0.45 m forward")
-	expect(end > 2 + 46 and end < 2 + 50, "2HK lasts 47 frames (got %d)" % (end - 2))
+	near(at_hit, .9, .02, "2HK has slid 0.9 m forward by the hit (the left toe stays near the start)")
+	near(m.player.position().x - x0, 1.15, .02, "2HK ends 1.15 m forward")
+	expect(end > 2 + 53 and end < 2 + 57, "2HK lasts 54 frames (got %d)" % (end - 2))
 
 func test_5hk_length() -> void:
 	var r := new_match(4.0)

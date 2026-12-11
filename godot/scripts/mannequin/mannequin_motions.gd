@@ -175,7 +175,6 @@ static func poses_2hk() -> Dictionary:
 		"handR": Vector3(.4, .36, -.2), "elbowR": Vector3(1, 0, 0), "palmR": Vector3(90, 0, 0),
 		"handL": Vector3(.0, .36, -.2), "elbowL": Vector3(-1, 0, 0), "palmL": Vector3(90, 0, 0)}, k2)
 	v["1_chamber"] = k1
-	v["2_split_hit"] = k2
 	# 2b (v5): the hands re-plant, crossed, close to the body under the shoulders, the back rounds, the hips lift a
 	# little and the legs start to close, so the weight goes onto the arms before the handstand.
 	var k2b := pose({"hip": Vector3(.3, .32, -.02), "pelvis": Vector3(55, -90, 0), "waist": Vector3(85, -90, 0), "chest": Vector3(100, -90, 0), "head": Vector3(60, -20, 0),
@@ -202,28 +201,45 @@ static func poses_2hk() -> Dictionary:
 		"footL": Vector3(.15, .42, -.08), "toeL": Vector3(30, 0, 0), "kneeL": 0.0, "straight": 0.0}, k3b)
 	k4 = arm(arm(k4, "R", 0, 110, -20, 100), "L", 0, 110, -20, 100)
 	v["4_air_turn"] = k4
+	# The poses above were built with the split's left foot far behind the start. The left leg is the
+	# pivot, so the split is moved forward until the left toe is about where it stood in the crouch
+	# (SPLIT_2HK); during the hold the whole split slides a little further (SLIDE_2HK); what follows is
+	# moved with it.
+	v["2_split_hit"] = _shift(k2, SPLIT_2HK)
+	for key in ["2b_plant", "3_handstand", "3b_side_turn", "4_air_turn"]:
+		v[key] = _shift(v[key], SPLIT_2HK + SLIDE_2HK)
 	# 5: landed in the crouch, facing the opponent, TRAVEL_2HK forward of where she started.
-	var land := cr.duplicate()
-	for key in ["hip", "footL", "footR", "handL", "handR"]:
-		land[key] = cr[key] + Vector3(TRAVEL_2HK, 0, 0)
-	v["5_land"] = land
+	v["5_land"] = _shift(cr, TRAVEL_2HK)
 	return v
 
-## Frames: startup 10 (hit on 10), active 7, recovery 30 = 47. Each key is one held drawing ("step").
-## The move travels forward (TRAVEL_2HK, also the move's "travel" in awari.json): the poses are
-## authored from the starting root and the landing crouch is that far forward.
-const TRAVEL_2HK := .45
+static func _shift(p: Dictionary, dx: float) -> Dictionary:
+	var q := p.duplicate()
+	for key in ["hip", "footL", "footR", "handL", "handR"]:
+		q[key] = p[key] + Vector3(dx, 0, 0)
+	return q
+
+## Frames: startup 10 (hit on 10), active 14, recovery 30 = 54. Each key is one held drawing ("step");
+## the split slides forward while held (the 2D sprite moves with the root).
+## The move travels forward (the move's "travel" in awari.json, kept equal to these): the poses are
+## authored from the starting root. At the hit the root jumps under the hips (.3 ahead of the
+## authored split's own origin, plus SPLIT_2HK), slides SLIDE_2HK during the hold, and goes
+## AIR_2HK further in the air to the landing.
+const SPLIT_2HK := .6
+const SLIDE_2HK := .1
+const AIR_2HK := .15
+const TRAVEL_2HK := .3 + SPLIT_2HK + SLIDE_2HK + AIR_2HK
 static func keys_2hk() -> Array:
 	var p := poses_2hk()
 	return [
 		[0.0, p["0_crouch"], "linear"],
 		[1.0, p["1_chamber"], "step"],
 		[10.0, p["2_split_hit"], "step"],
-		[17.0, p["2b_plant"], "step"],
-		[24.0, p["3_handstand"], "step"],
-		[31.0, p["3b_side_turn"], "step"],
-		[37.0, p["4_air_turn"], "step"],
-		[44.0, p["5_land"], "step"],
+		[23.0, _shift(p["2_split_hit"], SLIDE_2HK), "linear"],
+		[24.0, p["2b_plant"], "step"],
+		[31.0, p["3_handstand"], "step"],
+		[38.0, p["3b_side_turn"], "step"],
+		[44.0, p["4_air_turn"], "step"],
+		[51.0, p["5_land"], "step"],
 	]
 
 static var _cache := {}
