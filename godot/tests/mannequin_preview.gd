@@ -100,13 +100,14 @@ func _ready() -> void:
 		# folds forward (away from the camera) and the crossed hands, elbows bent, go down to the floor
 		# (hidden by the body). Then the hands push off into a handstand-like jump, the arms uncross to
 		# add a turn, and she lands facing the opponent again.
-		# 1 (v4): the split kick pivots on the left leg and kicks out to the right, so 1 is the chamber: low on
+		# 1 (v6: the weight nearer the middle, a little left, the body starting to fall toward the raised right
+		# leg) (v4): the split kick pivots on the left leg and kicks out to the right, so 1 is the chamber: low on
 		# the left leg, the body leaning away to the left over it, the right knee drawn up and in, its foot off
 		# the floor by the left shin, the knee pointing to the opponent.
-		var k1 := M.pose({"hip": Vector3(-.08, .3, 0), "pelvis": Vector3(20, -60, -30), "waist": Vector3(35, -65, -35), "chest": Vector3(40, -70, -35), "head": Vector3(20, -25, -15),
+		var k1 := M.pose({"hip": Vector3(.06, .28, 0), "pelvis": Vector3(25, -65, 10), "waist": Vector3(40, -70, 15), "chest": Vector3(45, -75, 15), "head": Vector3(25, -30, 5),
 			"footL": Vector3(-.02, .16, -.04), "toeL": Vector3(0, -50, 0), "kneeL": -40.0,
-			"footR": Vector3(.06, .42, .1), "toeR": Vector3(-40, 0, 0), "kneeR": 10.0}, cr)
-		k1 = M.pose({"handR": Vector3(.16, .34, -.16), "elbowR": Vector3(1, 0, 0), "palmR": Vector3(90, 0, 0), "handL": Vector3(-.3, .18, -.12), "elbowL": Vector3(-1, 0, 0), "palmL": Vector3(90, 0, 0)}, k1)
+			"footR": Vector3(.24, .34, .08), "toeR": Vector3(-40, 0, 0), "kneeR": 10.0}, cr)
+		k1 = M.pose({"handR": Vector3(.3, .22, -.18), "elbowR": Vector3(1, 0, 0), "palmR": Vector3(90, 0, 0), "handL": Vector3(-.1, .26, -.16), "elbowL": Vector3(-1, 0, 0), "palmL": Vector3(90, 0, 0)}, k1)
 		vars["1_chamber"] = k1
 		# 2: the split (the hit, an instant): folded forward, the hands on the floor (v5: not crossed).
 		var k2 := M.pose({"hip": Vector3(.3, .2, 0), "pelvis": Vector3(40, -90, 0), "waist": Vector3(65, -90, 0), "chest": Vector3(80, -90, 0), "head": Vector3(45, 0, 0),
