@@ -100,14 +100,16 @@ func _ready() -> void:
 		# folds forward (away from the camera) and the crossed hands, elbows bent, go down to the floor
 		# (hidden by the body). Then the hands push off into a handstand-like jump, the arms uncross to
 		# add a turn, and she lands facing the opponent again.
-		# 1: low, the legs closed, turning her back to the camera.
-		var k1 := M.pose({"hip": Vector3(.05, .27, 0), "pelvis": Vector3(35, -60, 0), "waist": Vector3(55, -65, 0), "chest": Vector3(60, -70, 0), "head": Vector3(35, -35, 0),
-			"footR": Vector3(.12, .16, .05), "toeR": Vector3(0, -85, 0), "kneeR": -95.0,
-			"footL": Vector3(.0, .16, -.05), "toeL": Vector3(0, -35, 0), "kneeL": -25.0}, cr)
-		k1 = M.pose({"handR": Vector3(.24, .3, -.16), "elbowR": Vector3(1, 0, 0), "palmR": Vector3(90, 0, 0), "handL": Vector3(.08, .3, -.16), "elbowL": Vector3(-1, 0, 0), "palmL": Vector3(90, 0, 0)}, k1)
-		vars["1_closed"] = k1
+		# 1 (v4): the split kick pivots on the left leg and kicks out to the right, so 1 is the chamber: low on
+		# the left leg, the body leaning away to the left over it, the right knee drawn up and in, its foot off
+		# the floor by the left shin, the knee pointing to the opponent.
+		var k1 := M.pose({"hip": Vector3(-.08, .3, 0), "pelvis": Vector3(20, -60, -30), "waist": Vector3(35, -65, -35), "chest": Vector3(40, -70, -35), "head": Vector3(20, -25, -15),
+			"footL": Vector3(-.02, .16, -.04), "toeL": Vector3(0, -50, 0), "kneeL": -40.0,
+			"footR": Vector3(.06, .42, .1), "toeR": Vector3(-40, 0, 0), "kneeR": 10.0}, cr)
+		k1 = M.pose({"handR": Vector3(.16, .34, -.16), "elbowR": Vector3(1, 0, 0), "palmR": Vector3(90, 0, 0), "handL": Vector3(-.3, .18, -.12), "elbowL": Vector3(-1, 0, 0), "palmL": Vector3(90, 0, 0)}, k1)
+		vars["1_chamber"] = k1
 		# 2: the split (the hit, an instant): folded forward, the crossed hands on the floor.
-		var k2 := M.pose({"hip": Vector3(.3, .2, 0), "pelvis": Vector3(40, -90, 0), "waist": Vector3(65, -90, 0), "chest": Vector3(80, -90, 0), "head": Vector3(75, -60, 0),
+		var k2 := M.pose({"hip": Vector3(.3, .2, 0), "pelvis": Vector3(40, -90, 0), "waist": Vector3(65, -90, 0), "chest": Vector3(80, -90, 0), "head": Vector3(45, 0, 0),
 			"footR": Vector3(1.08, .1, 0), "toeR": Vector3(-60, 0, 0), "kneeR": -90.0,
 			"footL": Vector3(-.48, .1, 0), "toeL": Vector3(-60, 180, 0), "kneeL": -90.0, "straight": 1.0,
 			"handR": Vector3(.24, .06, -.4), "elbowR": Vector3(.3, .3, -1), "palmR": Vector3(90, 0, 0),
