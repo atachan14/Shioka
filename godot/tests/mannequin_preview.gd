@@ -108,10 +108,11 @@ func _ready() -> void:
 			"handL": Vector3(.1, .06, -.42), "elbowL": Vector3(-.6, .3, -1), "palmL": Vector3(90, 0, 0)}, cr)
 		# 1 (v8): built back from 2: both knees bent (the feet nearer), the forward fold undone, the hips
 		# shifted left and the whole body tilted a little left (the head left), so the weight sits a little
-		# left of the middle; from here she falls right into the split.
-		var k1 := M.pose({"hip": Vector3(.16, .36, 0), "pelvis": Vector3(15, -90, -10), "waist": Vector3(20, -90, -15), "chest": Vector3(20, -90, -18), "head": Vector3(15, -40, -10),
-			"footR": Vector3(.62, .14, 0), "toeR": Vector3(0, -60, 0), "kneeR": -90.0,
-			"footL": Vector3(-.14, .14, 0), "toeL": Vector3(0, -120, 0), "kneeL": -90.0, "straight": 0.0,
+		# left of the middle; from here she falls right into the split. v9: the right foot lifted along the
+		# tilt, the left knee turned in more (the hips closed).
+		var k1 := M.pose({"hip": Vector3(.16, .42, 0), "pelvis": Vector3(15, -90, -10), "waist": Vector3(20, -90, -15), "chest": Vector3(20, -90, -18), "head": Vector3(15, -40, -10),
+			"footR": Vector3(.66, .44, 0), "toeR": Vector3(-20, -60, 0), "kneeR": -90.0,
+			"footL": Vector3(-.14, .14, 0), "toeL": Vector3(0, -75, 0), "kneeL": -55.0, "straight": 0.0,
 			"handR": Vector3(.4, .36, -.2), "elbowR": Vector3(1, 0, 0), "palmR": Vector3(90, 0, 0),
 			"handL": Vector3(.0, .36, -.2), "elbowL": Vector3(-1, 0, 0), "palmL": Vector3(90, 0, 0)}, k2)
 		vars["1_chamber"] = k1
