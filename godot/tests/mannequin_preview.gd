@@ -100,22 +100,21 @@ func _ready() -> void:
 		# folds forward (away from the camera) and the crossed hands, elbows bent, go down to the floor
 		# (hidden by the body). Then the hands push off into a handstand-like jump, the arms uncross to
 		# add a turn, and she lands facing the opponent again.
-		# 1 (v7: the hips lead to the right and the head stays a little left; both legs knock-kneed: the left
-		# pushes the floor gently, riding the body's own fall to the right, and the right rides lightly on that,
-		# its toes just touching) (v6: the weight nearer the middle, a little left) (v4): the split kick pivots on the left leg and kicks out to the right, so 1 is the chamber: low on
-		# the left leg, the body leaning away to the left over it, the right knee drawn up and in, its foot off
-		# the floor by the left shin, the knee pointing to the opponent.
-		var k1 := M.pose({"hip": Vector3(.12, .36, 0), "pelvis": Vector3(25, -65, 0), "waist": Vector3(40, -70, -15), "chest": Vector3(45, -75, -25), "head": Vector3(25, -30, -10),
-			"footL": Vector3(-.1, .16, -.04), "toeL": Vector3(0, -35, 0), "kneeL": -20.0,
-			"footR": Vector3(.36, .2, .05), "toeR": Vector3(-30, -85, 0), "kneeR": -90.0}, cr)
-		k1 = M.pose({"handR": Vector3(.32, .24, -.18), "elbowR": Vector3(1, 0, 0), "palmR": Vector3(90, 0, 0), "handL": Vector3(-.1, .26, -.16), "elbowL": Vector3(-1, 0, 0), "palmL": Vector3(90, 0, 0)}, k1)
-		vars["1_chamber"] = k1
 		# 2: the split (the hit, an instant): folded forward, the hands on the floor (v5: not crossed).
 		var k2 := M.pose({"hip": Vector3(.3, .2, 0), "pelvis": Vector3(40, -90, 0), "waist": Vector3(65, -90, 0), "chest": Vector3(80, -90, 0), "head": Vector3(45, 0, 0),
 			"footR": Vector3(1.08, .1, 0), "toeR": Vector3(-60, 0, 0), "kneeR": -90.0,
 			"footL": Vector3(-.48, .1, 0), "toeL": Vector3(-60, 180, 0), "kneeL": -90.0, "straight": 1.0,
 			"handR": Vector3(.5, .06, -.42), "elbowR": Vector3(.6, .3, -1), "palmR": Vector3(90, 0, 0),
-			"handL": Vector3(.1, .06, -.42), "elbowL": Vector3(-.6, .3, -1), "palmL": Vector3(90, 0, 0)}, k1)
+			"handL": Vector3(.1, .06, -.42), "elbowL": Vector3(-.6, .3, -1), "palmL": Vector3(90, 0, 0)}, cr)
+		# 1 (v8): built back from 2: both knees bent (the feet nearer), the forward fold undone, the hips
+		# shifted left and the whole body tilted a little left (the head left), so the weight sits a little
+		# left of the middle; from here she falls right into the split.
+		var k1 := M.pose({"hip": Vector3(.16, .36, 0), "pelvis": Vector3(15, -90, -10), "waist": Vector3(20, -90, -15), "chest": Vector3(20, -90, -18), "head": Vector3(15, -40, -10),
+			"footR": Vector3(.62, .14, 0), "toeR": Vector3(0, -60, 0), "kneeR": -90.0,
+			"footL": Vector3(-.14, .14, 0), "toeL": Vector3(0, -120, 0), "kneeL": -90.0, "straight": 0.0,
+			"handR": Vector3(.4, .36, -.2), "elbowR": Vector3(1, 0, 0), "palmR": Vector3(90, 0, 0),
+			"handL": Vector3(.0, .36, -.2), "elbowL": Vector3(-1, 0, 0), "palmL": Vector3(90, 0, 0)}, k2)
+		vars["1_chamber"] = k1
 		vars["2_split_hit"] = k2
 		# 2b (v5): the hands re-plant, crossed, close to the body under the shoulders, the back rounds, the hips lift a
 		# little and the legs start to close, so the weight goes onto the arms before the handstand.
