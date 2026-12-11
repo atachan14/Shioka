@@ -34,6 +34,9 @@ func expect(cond: bool, label: String) -> void:
 	else:
 		print("ok   ", label)
 
+func near(a: float, b: float, tol: float, label: String) -> void:
+	expect(absf(a - b) <= tol, "%s (got %.3f)" % [label, a])
+
 func eq(a, b, label: String) -> void:
 	expect(a == b, "%s (got %s, expected %s)" % [label, str(a), str(b)])
 
@@ -44,6 +47,7 @@ func _init() -> void:
 	test_guard()
 	test_chain()
 	test_gatling_6lp()
+	test_2hk_travel()
 	test_5hk_length()
 	test_jump_and_backstep()
 	test_trc()
@@ -189,6 +193,27 @@ func test_gatling_6lp() -> void:
 	eq(m.player.chain_count, 2, "two chains counted")
 	var seq: Array = m.player.data.find(Sk.Cmd.FORWARD_LIGHT).sprites
 	eq(seq.size(), 4, "6LP has its four drawings")
+
+func test_2hk_travel() -> void:
+	var r := new_match(4.0)
+	var m: Match = r[0]
+	for t in range(1, 4):
+		r[1].at(t).movement = Vector2(0, -1)
+	press_slot(r[1], 2, Sk.Slot.Z)
+	var x0 := m.player.position().x
+	var at_hit := 0.0
+	var end := -1
+	for t in range(1, 80):
+		m.step()
+		if t == 2:
+			eq(m.player.current_move.role, "move:8", "down + HK = 2HK")
+		if t == 2 + 10:
+			at_hit = m.player.position().x - x0
+		if end < 0 and t > 2 and m.player.phase != Sk.Phase.ATTACK:
+			end = t
+	near(at_hit, .3, .02, "2HK has slid 0.3 m forward by the hit")
+	near(m.player.position().x - x0, .45, .02, "2HK ends 0.45 m forward")
+	expect(end > 2 + 46 and end < 2 + 50, "2HK lasts 47 frames (got %d)" % (end - 2))
 
 func test_5hk_length() -> void:
 	var r := new_match(4.0)

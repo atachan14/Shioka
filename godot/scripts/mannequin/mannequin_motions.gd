@@ -202,22 +202,28 @@ static func poses_2hk() -> Dictionary:
 		"footL": Vector3(.15, .42, -.08), "toeL": Vector3(30, 0, 0), "kneeL": 0.0, "straight": 0.0}, k3b)
 	k4 = arm(arm(k4, "R", 0, 110, -20, 100), "L", 0, 110, -20, 100)
 	v["4_air_turn"] = k4
-	# 5: landed in the crouch, facing the opponent.
-	v["5_land"] = cr
+	# 5: landed in the crouch, facing the opponent, TRAVEL_2HK forward of where she started.
+	var land := cr.duplicate()
+	for key in ["hip", "footL", "footR", "handL", "handR"]:
+		land[key] = cr[key] + Vector3(TRAVEL_2HK, 0, 0)
+	v["5_land"] = land
 	return v
 
-## Frames: startup 14 (hit on 14), active 5, recovery 22 = 41. Each key is one held drawing ("step").
+## Frames: startup 10 (hit on 10), active 7, recovery 30 = 47. Each key is one held drawing ("step").
+## The move travels forward (TRAVEL_2HK, also the move's "travel" in awari.json): the poses are
+## authored from the starting root and the landing crouch is that far forward.
+const TRAVEL_2HK := .45
 static func keys_2hk() -> Array:
 	var p := poses_2hk()
 	return [
 		[0.0, p["0_crouch"], "linear"],
 		[1.0, p["1_chamber"], "step"],
-		[14.0, p["2_split_hit"], "step"],
-		[19.0, p["2b_plant"], "step"],
-		[25.0, p["3_handstand"], "step"],
+		[10.0, p["2_split_hit"], "step"],
+		[17.0, p["2b_plant"], "step"],
+		[24.0, p["3_handstand"], "step"],
 		[31.0, p["3b_side_turn"], "step"],
-		[36.0, p["4_air_turn"], "step"],
-		[40.0, p["5_land"], "step"],
+		[37.0, p["4_air_turn"], "step"],
+		[44.0, p["5_land"], "step"],
 	]
 
 static var _cache := {}
@@ -490,7 +496,14 @@ static func guard_stand() -> Dictionary:
 ## walked = meters moved since `shown` began.
 static func for_fighter(f: Fighter, shown: String, time: float, walked: float) -> Dictionary:
 	if f.phase == Sk.Phase.ATTACK and f.current_move != null:
-		return attack(f.current_move.command, f.timer * 60.0)
+		# Key poses are authored from the move's starting root; take off what the root has travelled.
+		var a := attack(f.current_move.command, f.timer * 60.0)
+		var back := f.current_move.travel_at(f.timer * 60.0)
+		if back != 0.0 and not a.is_empty():
+			a = a.duplicate()
+			for key in ["hip", "footL", "footR", "handL", "handR"]:
+				a[key] = a[key] - Vector3(back, 0, 0)
+		return a
 	if shown.begins_with("Backstep"):
 		return backstep(f)
 	match shown:

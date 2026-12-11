@@ -1880,9 +1880,9 @@
    "attack_class": 2,
    "causes_knockdown": false,
    "state": "CrouchStrongKickGameplay",
-   "startup": 14.0,
-   "active": 5.0,
-   "recovery": 22.0,
+   "startup": 10.0,
+   "active": 7.0,
+   "recovery": 30.0,
    "attack_level": 105.0,
    "damage": 17.0,
    "hit_gain": 8.0,
@@ -1892,13 +1892,13 @@
    "pushback_scale": 0.001,
    "center": [
     0.0,
-    0.26,
-    0.65
+    0.15,
+    0.5
    ],
    "half_size": [
     0.28,
-    0.2,
-    0.46
+    0.15,
+    0.4
    ],
    "contact_normalized": 0.35,
    "chains": [],
@@ -1962,7 +1962,29 @@
     ]
    ],
    "spatial_profile": null,
-   "sprites": []
+   "sprites": [],
+   "travel": [
+    [
+     0,
+     0.0
+    ],
+    [
+     9,
+     0.0
+    ],
+    [
+     10,
+     0.3
+    ],
+    [
+     36,
+     0.3
+    ],
+    [
+     44,
+     0.45
+    ]
+   ]
   },
   {
    "role": "move:9",

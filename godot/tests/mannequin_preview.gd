@@ -202,15 +202,15 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	if args.size() > 1 and args[1] == "2HK":
-		# Only 2HK: the crouch for 10, the move's 41 frames (m00..m40), the crouch for 10.
-		for i in 61:
+		# Only 2HK: the crouch for 10, the move's 47 frames (m00..m46), the landing crouch for 10.
+		for i in 67:
 			var f := i - 10
-			var pose := MannequinMotions.attack(Sk.Cmd.CROUCH_STRONG_KICK, f) if f >= 0 and f < 41 else MannequinMotions.crouch()
+			var pose := MannequinMotions.attack(Sk.Cmd.CROUCH_STRONG_KICK, clampf(f, 0, 46)) if f >= 0 else MannequinMotions.crouch()
 			body.apply_pose(pose)
 			body.step_hair()
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
-			vp.get_texture().get_image().save_png(out.path_join(("m%02d.png" % f) if f >= 0 and f < 41 else ("i%02d.png" % i)))
+			vp.get_texture().get_image().save_png(out.path_join(("m%02d.png" % f) if f >= 0 and f < 47 else ("i%02d.png" % i)))
 		get_tree().quit()
 		return
 	if args.size() > 1 and args[1] == "6LP":

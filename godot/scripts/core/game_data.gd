@@ -67,6 +67,7 @@ class MoveDef:
 	var use_timed_trc_recovery := false
 	var timed_trc_recovery_cost_curve: Array = []
 	var sprites: Array = []  # [{sprite, hold}]
+	var travel: Array = []   # [[elapsed frame, meters forward]], linear between keys; the root moves forward during the move
 
 	func _init(d: Dictionary) -> void:
 		role = d.role
@@ -96,6 +97,20 @@ class MoveDef:
 		use_timed_trc_recovery = bool(d.use_timed_trc_recovery)
 		timed_trc_recovery_cost_curve = d.timed_trc_recovery_cost_curve
 		sprites = d.sprites
+		travel = d.get("travel", [])
+
+	## How far the root has moved forward (meters) after the given elapsed frames.
+	func travel_at(frame: float) -> float:
+		if travel.is_empty():
+			return 0.0
+		if frame <= float(travel[0][0]):
+			return float(travel[0][1])
+		for i in range(1, travel.size()):
+			var k: Array = travel[i]
+			if frame < float(k[0]):
+				var a: Array = travel[i - 1]
+				return lerpf(float(a[1]), float(k[1]), (frame - float(a[0])) / (float(k[0]) - float(a[0])))
+		return float(travel[travel.size() - 1][1])
 
 	func duration() -> float:
 		return Sk.f(Sk.f(Sk.f(startup_frames + active_frames) + recovery_frames) / 60.0)

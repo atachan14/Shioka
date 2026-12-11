@@ -46,6 +46,7 @@ var attack_connected := false
 var is_crouching := false
 var crouch_pose_progress := 0.0
 var current_move: GameData.MoveDef = null
+var _travel_done := 0.0  # meters the current move has moved the root forward so far
 var air_combat_active := false
 var air_candidate_name := ""
 var air_candidate: Dictionary = {}
@@ -540,6 +541,7 @@ func tick() -> void:
 	_prepare_air_dash()
 	var motion_start_x := position().x
 	body.move(Vector2(horizontal_speed, vertical_speed) * dt)
+	_tick_travel()
 	_v01_tick_push()
 	_finish_air_dash_step()
 	_resolve_opponent_overlap()
@@ -778,6 +780,7 @@ func _execute_buffered(ends_lock: bool = false) -> void:
 	current_move = data.find(command)
 	phase = P.ATTACK
 	timer = 0.0
+	_travel_done = 0.0
 	attack_connected = false
 	input_buffer.confirm_selected(true)
 
@@ -1024,6 +1027,15 @@ func _v01_tick_block() -> bool:
 	_v01_tick_push()
 	update_hurtboxes()
 	return true
+
+## Moves the root forward along the current move's travel keys (by the frames elapsed so far).
+func _tick_travel() -> void:
+	if phase != P.ATTACK or current_move == null or current_move.travel.is_empty():
+		return
+	var target := current_move.travel_at(Sk.f(timer * 60.0))
+	if target != _travel_done:
+		_move_fd_actor(self, (target - _travel_done) * facing)
+		_travel_done = target
 
 func _v01_tick_push() -> void:
 	for i in range(_v01_push.size() - 1, -1, -1):
