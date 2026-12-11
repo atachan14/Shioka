@@ -88,6 +88,32 @@ func _ready() -> void:
 			vp.get_texture().get_image().save_png(out.path_join("var_%s.png" % name_))
 		get_tree().quit()
 		return
+	if args.size() > 1 and args[1] == "2HKvar":
+		# Trial key poses for the new 2HK (split kick, after the old 2MK concept art), one PNG each
+		# (var_<name>.png); not used in the game. From the crouch she drops into a full straddle split with
+		# her back to the camera: the right leg slides out along the floor to the opponent (the hit), the
+		# left leg back, the hips nearly on the floor.
+		var M := MannequinMotions
+		var cr := M.crouch()
+		var vars := {"0_crouch": cr}
+		var k1 := M.pose({"hip": Vector3(.05, .3, 0), "pelvis": Vector3(10, -60, 0), "waist": Vector3(20, -50, 0), "chest": Vector3(20, -40, 0), "head": Vector3(10, -20, 0),
+			"footR": Vector3(.45, .14, .02), "toeR": Vector3(-20, 0, 0), "kneeR": -60.0,
+			"footL": Vector3(-.3, .14, -.02), "toeL": Vector3(0, 180, 0), "kneeL": -120.0}, cr)
+		k1 = M.arm(M.arm(k1, "R", -10, 35, 10, 35), "L", -10, 35, 10, 35)
+		vars["1_drop"] = k1
+		var k2 := M.pose({"hip": Vector3(.3, .2, 0), "pelvis": Vector3(0, -90, 0), "waist": Vector3(5, -85, 0), "chest": Vector3(5, -80, 0), "head": Vector3(5, -30, 0),
+			"footR": Vector3(1.08, .1, 0), "toeR": Vector3(-60, 0, 0), "kneeR": -90.0,
+			"footL": Vector3(-.48, .1, 0), "toeL": Vector3(-60, 180, 0), "kneeL": -90.0, "straight": 1.0}, k1)
+		k2 = M.arm(M.arm(k2, "R", 0, 25, 0, 25), "L", 0, 25, 0, 25)
+		vars["2_split_hit"] = k2
+		for name_: String in vars:
+			body.apply_pose(vars[name_])
+			body.reset_hair()
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			vp.get_texture().get_image().save_png(out.path_join("var_%s.png" % name_))
+		get_tree().quit()
+		return
 	if args.size() > 1 and args[1] == "5HPvar":
 		# Trial key poses for the new 5HP (spinning palm), one PNG each (var_<name>.png); not used in the game.
 		# The left foot steps in and takes the weight; the body spins to the left (yaw -) around it like the
