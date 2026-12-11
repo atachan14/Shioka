@@ -183,20 +183,21 @@ static func poses_2hk() -> Dictionary:
 		"handL": Vector3(.38, .06, -.22), "elbowL": Vector3(-1, .2, -.3), "palmL": Vector3(90, 0, 0)}, k2)
 	v["2b_plant"] = k2b
 	# 3: the hands push off; hips up over the hands, the legs closing as they swing up (handstand-like).
-	var k3 := pose({"hip": Vector3(.32, .96, -.25), "pelvis": Vector3(150, -70, -20), "waist": Vector3(158, -70, -15), "chest": Vector3(162, -70, -10), "head": Vector3(150, -60, 0),
+	var k3 := pose({"hip": Vector3(.32, .96, -.25), "pelvis": Vector3(150, -110, 20), "waist": Vector3(158, -110, 15), "chest": Vector3(162, -110, 10), "head": Vector3(150, -120, 0),
 		"footR": Vector3(.8, 1.45, -.2), "toeR": Vector3(0, -70, 0), "kneeR": -70.0,
 		"footL": Vector3(.4, 1.62, -.2), "toeL": Vector3(0, -70, 0), "kneeL": -70.0, "straight": .5,
 		"handR": Vector3(.26, .06, -.3), "elbowR": Vector3(1, 0, 0), "palmR": Vector3(90, 0, 0),
 		"handL": Vector3(.38, .06, -.3), "elbowL": Vector3(-1, 0, 0), "palmL": Vector3(90, 0, 0)}, k2b)
 	v["3_handstand"] = k3
-	# 3b: coming down out of the handstand, side-on and still turning; the arms uncrossing, legs tucking.
-	var k3b := pose({"hip": Vector3(.32, .95, -.1), "pelvis": Vector3(60, -50, 0), "waist": Vector3(50, -45, 0), "chest": Vector3(40, -40, 0), "head": Vector3(20, -20, 0),
-		"footR": Vector3(.5, .72, -.08), "toeR": Vector3(0, -40, 0), "kneeR": -40.0,
-		"footL": Vector3(.28, .78, -.12), "toeL": Vector3(0, -40, 0), "kneeL": -40.0, "straight": 0.0}, k3)
-	k3b = arm(arm(k3b, "R", -70, 70, 20, 60), "L", 50, 70, -10, 60)
+	# 3b: coming down out of the handstand, still turning; the arms uncrossing, legs tucking. v2: she turns the
+	# other way (the long way round, about 270 degrees: past facing away from the opponent, then the camera).
+	var k3b := pose({"hip": Vector3(.32, .95, -.1), "pelvis": Vector3(60, -200, 0), "waist": Vector3(50, -205, 0), "chest": Vector3(40, -210, 0), "head": Vector3(20, -240, 0),
+		"footR": Vector3(.16, .72, .06), "toeR": Vector3(0, -200, 0), "kneeR": -200.0,
+		"footL": Vector3(.3, .78, .1), "toeL": Vector3(0, -200, 0), "kneeL": -200.0, "straight": 0.0}, k3)
+	k3b = arm(arm(k3b, "L", -70, 70, 20, 60), "R", 50, 70, -10, 60)
 	v["3b_side_turn"] = k3b
 	# 4: in the air, upright again and turning back toward the opponent, the arms flung open, knees tucked.
-	var k4 := pose({"hip": Vector3(.25, .82, 0), "pelvis": Vector3(10, -10, 0), "waist": Vector3(10, 0, 0), "chest": Vector3(5, 10, 0), "head": Vector3(10, 10, 0),
+	var k4 := pose({"hip": Vector3(.25, .82, 0), "pelvis": Vector3(10, -350, 0), "waist": Vector3(10, -360, 0), "chest": Vector3(5, -370, 0), "head": Vector3(10, -370, 0),
 		"footR": Vector3(.3, .4, .08), "toeR": Vector3(30, 0, 0), "kneeR": 0.0,
 		"footL": Vector3(.15, .42, -.08), "toeL": Vector3(30, 0, 0), "kneeL": 0.0, "straight": 0.0}, k3b)
 	k4 = arm(arm(k4, "R", 0, 110, -20, 100), "L", 0, 110, -20, 100)
