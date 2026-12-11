@@ -1962,7 +1962,36 @@
     ]
    ],
    "spatial_profile": null,
-   "sprites": [],
+   "sprites": [
+    {
+     "sprite": "res://assets/awari/Skill/2HK/Sprite/01-chamber.png",
+     "hold": 10
+    },
+    {
+     "sprite": "res://assets/awari/Skill/2HK/Sprite/02-split-hit.png",
+     "hold": 14
+    },
+    {
+     "sprite": "res://assets/awari/Skill/2HK/Sprite/03-replant-crossed.png",
+     "hold": 7
+    },
+    {
+     "sprite": "res://assets/awari/Skill/2HK/Sprite/04-handstand.png",
+     "hold": 7
+    },
+    {
+     "sprite": "res://assets/awari/Skill/2HK/Sprite/05-side-turn.png",
+     "hold": 6
+    },
+    {
+     "sprite": "res://assets/awari/Skill/2HK/Sprite/06-air-turn.png",
+     "hold": 7
+    },
+    {
+     "sprite": "res://assets/awari/Move/Crouch/Sprites/Crouch.png",
+     "hold": 3
+    }
+   ],
    "travel": [
     [
      0,

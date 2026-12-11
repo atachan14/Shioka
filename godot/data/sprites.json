@@ -802,5 +802,77 @@
   ],
   "ppu": 700.0,
   "source": "Generated (Gemini) from the 6LP mannequin pose guides and the flat-chest Neutral"
+ },
+ "res://assets/awari/Skill/2HK/Sprite/01-chamber.png": {
+  "size": [
+   2048,
+   1792
+  ],
+  "pivot": [
+   0.5,
+   0.020089285714285716
+  ],
+  "ppu": 700.0,
+  "source": "Generated (Gemini) from the 2HK mannequin pose guides and the flat-chest Neutral"
+ },
+ "res://assets/awari/Skill/2HK/Sprite/02-split-hit.png": {
+  "size": [
+   2048,
+   1792
+  ],
+  "pivot": [
+   0.5,
+   0.020089285714285716
+  ],
+  "ppu": 700.0,
+  "source": "Generated (Gemini) from the 2HK mannequin pose guides and the flat-chest Neutral"
+ },
+ "res://assets/awari/Skill/2HK/Sprite/03-replant-crossed.png": {
+  "size": [
+   2048,
+   1792
+  ],
+  "pivot": [
+   0.5,
+   0.020089285714285716
+  ],
+  "ppu": 700.0,
+  "source": "Generated (Gemini) from the 2HK mannequin pose guides and the flat-chest Neutral"
+ },
+ "res://assets/awari/Skill/2HK/Sprite/04-handstand.png": {
+  "size": [
+   2048,
+   1792
+  ],
+  "pivot": [
+   0.5,
+   0.020089285714285716
+  ],
+  "ppu": 700.0,
+  "source": "Generated (Gemini) from the 2HK mannequin pose guides and the flat-chest Neutral"
+ },
+ "res://assets/awari/Skill/2HK/Sprite/05-side-turn.png": {
+  "size": [
+   2048,
+   1792
+  ],
+  "pivot": [
+   0.5,
+   0.020089285714285716
+  ],
+  "ppu": 700.0,
+  "source": "Generated (Gemini) from the 2HK mannequin pose guides and the flat-chest Neutral"
+ },
+ "res://assets/awari/Skill/2HK/Sprite/06-air-turn.png": {
+  "size": [
+   2048,
+   1792
+  ],
+  "pivot": [
+   0.5,
+   0.020089285714285716
+  ],
+  "ppu": 700.0,
+  "source": "Generated (Gemini) from the 2HK mannequin pose guides and the flat-chest Neutral"
  }
 }
