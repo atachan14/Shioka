@@ -96,16 +96,38 @@ func _ready() -> void:
 		var M := MannequinMotions
 		var cr := M.crouch()
 		var vars := {"0_crouch": cr}
-		var k1 := M.pose({"hip": Vector3(.05, .3, 0), "pelvis": Vector3(10, -60, 0), "waist": Vector3(20, -50, 0), "chest": Vector3(20, -40, 0), "head": Vector3(10, -20, 0),
-			"footR": Vector3(.45, .14, .02), "toeR": Vector3(-20, 0, 0), "kneeR": -60.0,
-			"footL": Vector3(-.3, .14, -.02), "toeL": Vector3(0, 180, 0), "kneeL": -120.0}, cr)
-		k1 = M.arm(M.arm(k1, "R", -10, 35, 10, 35), "L", -10, 35, 10, 35)
-		vars["1_drop"] = k1
-		var k2 := M.pose({"hip": Vector3(.3, .2, 0), "pelvis": Vector3(0, -90, 0), "waist": Vector3(5, -85, 0), "chest": Vector3(5, -80, 0), "head": Vector3(5, -30, 0),
+		# v2: the legs stay closed until the split, which is only an instant. As they open the upper body
+		# folds forward (away from the camera) and the crossed hands, elbows bent, go down to the floor
+		# (hidden by the body). Then the hands push off into a handstand-like jump, the arms uncross to
+		# add a turn, and she lands facing the opponent again.
+		# 1: low, the legs closed, turning her back to the camera.
+		var k1 := M.pose({"hip": Vector3(.05, .34, 0), "pelvis": Vector3(30, -60, 0), "waist": Vector3(40, -65, 0), "chest": Vector3(40, -70, 0), "head": Vector3(10, -30, 0),
+			"footR": Vector3(.12, .16, .03), "toeR": Vector3(0, -40, 0), "kneeR": -40.0,
+			"footL": Vector3(.0, .16, -.03), "toeL": Vector3(0, -40, 0), "kneeL": -40.0}, cr)
+		k1 = M.arm(M.arm(k1, "R", -30, 20, 60, 0), "L", -30, 20, 60, 0)
+		vars["1_closed"] = k1
+		# 2: the split (the hit, an instant): folded forward, the crossed hands on the floor.
+		var k2 := M.pose({"hip": Vector3(.3, .2, 0), "pelvis": Vector3(40, -90, 0), "waist": Vector3(60, -90, 0), "chest": Vector3(70, -90, 0), "head": Vector3(40, -40, 0),
 			"footR": Vector3(1.08, .1, 0), "toeR": Vector3(-60, 0, 0), "kneeR": -90.0,
-			"footL": Vector3(-.48, .1, 0), "toeL": Vector3(-60, 180, 0), "kneeL": -90.0, "straight": 1.0}, k1)
-		k2 = M.arm(M.arm(k2, "R", 0, 25, 0, 25), "L", 0, 25, 0, 25)
+			"footL": Vector3(-.48, .1, 0), "toeL": Vector3(-60, 180, 0), "kneeL": -90.0, "straight": 1.0,
+			"handR": Vector3(.24, .06, -.4), "elbowR": Vector3(.3, .3, -1), "palmR": Vector3(90, 0, 0),
+			"handL": Vector3(.36, .06, -.4), "elbowL": Vector3(-.3, .3, -1), "palmL": Vector3(90, 0, 0)}, k1)
 		vars["2_split_hit"] = k2
+		# 3: the hands push off; hips up over the hands, the legs closing as they swing up (handstand-like).
+		var k3 := M.pose({"hip": Vector3(.3, .98, -.25), "pelvis": Vector3(150, -70, 0), "waist": Vector3(160, -70, 0), "chest": Vector3(165, -70, 0), "head": Vector3(150, -60, 0),
+			"footR": Vector3(.4, 1.7, -.2), "toeR": Vector3(0, -70, 0), "kneeR": -70.0,
+			"footL": Vector3(.2, 1.65, -.2), "toeL": Vector3(0, -70, 0), "kneeL": -70.0, "straight": .5,
+			"handR": Vector3(.26, .06, -.35), "elbowR": Vector3(1, 0, 0), "palmR": Vector3(90, 0, 0),
+			"handL": Vector3(.36, .06, -.35), "elbowL": Vector3(-1, 0, 0), "palmL": Vector3(90, 0, 0)}, k2)
+		vars["3_handstand"] = k3
+		# 4: in the air, upright again and turning back toward the opponent, the arms flung open, knees tucked.
+		var k4 := M.pose({"hip": Vector3(.25, .82, 0), "pelvis": Vector3(10, -10, 0), "waist": Vector3(10, 0, 0), "chest": Vector3(5, 10, 0), "head": Vector3(10, 10, 0),
+			"footR": Vector3(.3, .4, .08), "toeR": Vector3(30, 0, 0), "kneeR": 0.0,
+			"footL": Vector3(.15, .42, -.08), "toeL": Vector3(30, 0, 0), "kneeL": 0.0, "straight": 0.0}, k3)
+		k4 = M.arm(M.arm(k4, "R", 0, 110, -20, 100), "L", 0, 110, -20, 100)
+		vars["4_air_turn"] = k4
+		# 5: landed in the crouch, facing the opponent.
+		vars["5_land"] = cr
 		for name_: String in vars:
 			body.apply_pose(vars[name_])
 			body.reset_hair()
