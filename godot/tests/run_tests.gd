@@ -202,6 +202,9 @@ func test_2hk_travel() -> void:
 	press_slot(r[1], 2, Sk.Slot.Z)
 	var x0 := m.player.position().x
 	var at_hit := 0.0
+	var top := 0.0
+	var hurt_top := 0.0
+	var low_hurt := 0.0
 	var end := -1
 	for t in range(1, 80):
 		m.step()
@@ -209,8 +212,18 @@ func test_2hk_travel() -> void:
 			eq(m.player.current_move.role, "move:8", "down + HK = 2HK")
 		if t == 2 + 10:
 			at_hit = m.player.position().x - x0
+		if m.player.phase == Sk.Phase.ATTACK:
+			var lift := float(FighterView.present(m.player).offset.y)
+			top = maxf(top, lift)
+			if t == 2 + 10:
+				low_hurt = m.player.hurtboxes[0].offset.y
+				near(lift, 0.0, .001, "2HK split stays on the floor")
+			hurt_top = maxf(hurt_top, m.player.hurtboxes[0].offset.y)
 		if end < 0 and t > 2 and m.player.phase != Sk.Phase.ATTACK:
 			end = t
+	near(top, .25, .01, "2HK hops 0.25 m")
+	near(hurt_top - low_hurt, .25, .01, "2HK hurtboxes rise with the hop")
+	near(m.player.hurtboxes[0].offset.y, m.dummy_fighter.hurtboxes[0].offset.y, .001, "hurtboxes are back down after 2HK")
 	near(at_hit, .9, .02, "2HK has slid 0.9 m forward by the hit (the left toe stays near the start)")
 	near(m.player.position().x - x0, 1.15, .02, "2HK ends 1.15 m forward")
 	expect(end > 2 + 53 and end < 2 + 57, "2HK lasts 54 frames (got %d)" % (end - 2))

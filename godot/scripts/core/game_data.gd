@@ -67,6 +67,7 @@ class MoveDef:
 	var use_timed_trc_recovery := false
 	var timed_trc_recovery_cost_curve: Array = []
 	var sprites: Array = []  # [{sprite, hold}]
+	var lift: Array = []     # [first frame, last frame, meters]: a hop during the move; drawing and hurtboxes rise in a parabola, the root stays on the ground
 	var travel: Array = []   # [[elapsed frame, meters forward]], linear between keys; the root moves forward during the move
 
 	func _init(d: Dictionary) -> void:
@@ -98,6 +99,7 @@ class MoveDef:
 		timed_trc_recovery_cost_curve = d.timed_trc_recovery_cost_curve
 		sprites = d.sprites
 		travel = d.get("travel", [])
+		lift = d.get("lift", [])
 
 	## How far the root has moved forward (meters) after the given elapsed frames.
 	func travel_at(frame: float) -> float:
@@ -111,6 +113,13 @@ class MoveDef:
 				var a: Array = travel[i - 1]
 				return lerpf(float(a[1]), float(k[1]), (frame - float(a[0])) / (float(k[0]) - float(a[0])))
 		return float(travel[travel.size() - 1][1])
+
+	## How high (meters) the drawing and the hurtboxes are raised after the given elapsed frames.
+	func lift_at(frame: float) -> float:
+		if lift.size() < 3 or frame <= float(lift[0]) or frame >= float(lift[1]):
+			return 0.0
+		var u := (frame - float(lift[0])) / (float(lift[1]) - float(lift[0]))
+		return 4.0 * float(lift[2]) * u * (1.0 - u)
 
 	func duration() -> float:
 		return Sk.f(Sk.f(Sk.f(startup_frames + active_frames) + recovery_frames) / 60.0)

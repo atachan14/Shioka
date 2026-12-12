@@ -516,10 +516,11 @@ static func for_fighter(f: Fighter, shown: String, time: float, walked: float) -
 		# Key poses are authored from the move's starting root; take off what the root has travelled.
 		var a := attack(f.current_move.command, f.timer * 60.0)
 		var back := f.current_move.travel_at(f.timer * 60.0)
-		if back != 0.0 and not a.is_empty():
+		var up := f.move_lift()
+		if (back != 0.0 or up != 0.0) and not a.is_empty():
 			a = a.duplicate()
 			for key in ["hip", "footL", "footR", "handL", "handR"]:
-				a[key] = a[key] - Vector3(back, 0, 0)
+				a[key] = a[key] + Vector3(-back, up, 0)
 		return a
 	if shown.begins_with("Backstep"):
 		return backstep(f)

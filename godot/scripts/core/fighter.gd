@@ -1028,6 +1028,10 @@ func _v01_tick_block() -> bool:
 	update_hurtboxes()
 	return true
 
+## How high the current move's hop raises the drawing and the hurtboxes (meters); the root stays grounded.
+func move_lift() -> float:
+	return current_move.lift_at(Sk.f(timer * 60.0)) if phase == P.ATTACK and current_move != null else 0.0
+
 ## Moves the root forward along the current move's travel keys (by the frames elapsed so far).
 func _tick_travel() -> void:
 	if phase != P.ATTACK or current_move == null or current_move.travel.is_empty():
@@ -1158,7 +1162,7 @@ func _resolve_attack(level: float, incoming_damage: float, source_level: float, 
 # ---------------------------------------------------------------- throw
 func refresh_throw_volumes() -> void:
 	var th: Dictionary = data.raw.throw_hurtbox
-	throw_hurtbox.offset = Sk.from_legacy(th.center)
+	throw_hurtbox.offset = Sk.from_legacy(th.center) + Vector2(0, move_lift())
 	throw_hurtbox.size = Sk.half_size(th.size)
 	throw_hurtbox.enabled = not throw_invulnerable
 	var t := throw_settings()
@@ -1360,6 +1364,7 @@ func _motion_hurt_geometry(id: int) -> Array:
 
 func update_hurtboxes() -> void:
 	var down := is_down() and grounded
+	var lift := move_lift()
 	for hb in hurtboxes:
 		var r: Dictionary = hb.region
 		var geometry: Array = [] if down else _motion_hurt_geometry(hb.id)
@@ -1378,6 +1383,7 @@ func update_hurtboxes() -> void:
 			var part_height := h if whole else (h - split if upper else split)
 			hb.offset = Vector2(0, bottom + (split if (not whole and upper) else 0.0) + part_height * 0.5)
 			hb.size = Vector2(1.2 if down else body.radius * 2.0, part_height)
+		hb.offset.y += lift
 		hb.enabled = not is_down()
 
 ## SelectHurtboxContacts for the v0.1 path: the opponent's enabled hurtbox overlapping the

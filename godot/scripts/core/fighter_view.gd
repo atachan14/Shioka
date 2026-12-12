@@ -71,6 +71,7 @@ static func present(f: Fighter) -> Dictionary:
 		offset += Sk.from_legacy(raw.air_dash_visual_offset, f.facing)
 	if not motion.is_empty():
 		offset += Vector2(float(motion.offset[0]) * f.facing, float(motion.offset[1]))
+	offset.y += f.move_lift()
 	return {"sprite": selected, "offset": offset, "scale": visual_scale(f), "flip": f.facing < 0, "name": name}
 
 static func _pose_sprite(action: Dictionary, index: int) -> String:
