@@ -48,6 +48,7 @@ func _init() -> void:
 	test_chain()
 	test_gatling_6lp()
 	test_2hk_travel()
+	test_2hk_airborne()
 	test_5hk_length()
 	test_jump_and_backstep()
 	test_trc()
@@ -203,8 +204,9 @@ func test_2hk_travel() -> void:
 	var x0 := m.player.position().x
 	var at_hit := 0.0
 	var top := 0.0
-	var hurt_top := 0.0
-	var low_hurt := 0.0
+	var y0 := m.player.position().y
+	var air_first := -1
+	var air_last := -1
 	var end := -1
 	for t in range(1, 80):
 		m.step()
@@ -213,20 +215,65 @@ func test_2hk_travel() -> void:
 		if t == 2 + 10:
 			at_hit = m.player.position().x - x0
 		if m.player.phase == Sk.Phase.ATTACK:
-			var lift := float(FighterView.present(m.player).offset.y)
-			top = maxf(top, lift)
-			if t == 2 + 10:
-				low_hurt = m.player.hurtboxes[0].offset.y
-				near(lift, 0.0, .001, "2HK split stays on the floor")
-			hurt_top = maxf(hurt_top, m.player.hurtboxes[0].offset.y)
+			top = maxf(top, m.player.position().y - y0)
+			if not m.player.grounded:
+				air_last = roundi(m.player.timer * 60.0)
+				air_first = air_last if air_first < 0 else air_first
 		if end < 0 and t > 2 and m.player.phase != Sk.Phase.ATTACK:
 			end = t
 	near(top, .25, .01, "2HK hops 0.25 m")
-	near(hurt_top - low_hurt, .25, .01, "2HK hurtboxes rise with the hop")
-	near(m.player.hurtboxes[0].offset.y, m.dummy_fighter.hurtboxes[0].offset.y, .001, "hurtboxes are back down after 2HK")
+	eq([air_first, air_last], [35, 50], "2HK is airborne only during the hop")
+	near(m.player.position().y, y0, .001, "back on the floor after 2HK")
+	expect(m.player.grounded, "grounded after 2HK")
 	near(at_hit, .9, .02, "2HK has slid 0.9 m forward by the hit (the left toe stays near the start)")
 	near(m.player.position().x - x0, 1.15, .02, "2HK ends 1.15 m forward")
 	expect(end > 2 + 53 and end < 2 + 57, "2HK lasts 54 frames (got %d)" % (end - 2))
+
+## 2HK up to `frame` frames after its start, from the left side.
+func start_2hk(m: Match, s: Script_, frame: int) -> void:
+	s.at(1).movement = Vector2(0, -1)
+	press_slot(s, 1, Sk.Slot.Z)
+	for t in range(1, 1 + frame + 1):
+		m.step()
+
+func test_2hk_airborne() -> void:
+	# TRC during the hop leaves her in the air on the same arc, and the air dash comes out.
+	var r := new_match(5.0)
+	var m: Match = r[0]
+	r[1].at(39).commands = [Sk.Cmd.CANCEL]
+	r[1].at(40).movement = Vector2(1, 0)
+	r[1].at(40).dash_pressed = true
+	start_2hk(m, r[1], 37)
+	var before := m.player.position()
+	m.step()
+	eq(m.player.phase, Sk.Phase.AIR, "TRC in the 2HK hop = in the air")
+	expect(m.player.position().y > before.y, "she keeps rising after the TRC")
+	m.step()
+	expect(m.player.is_air_dashing, "air dash after the TRC")
+	var frames := 0
+	while m.player.phase == Sk.Phase.AIR and frames < 60:
+		m.step()
+		frames += 1
+	expect(m.player.grounded, "lands after the air dash")
+	print("     2HK -> TRC -> air dash: %d more frames in the air, %.2f m" % [frames, m.player.position().x - before.x])
+	# TRC during the split is still a ground TRC.
+	r = new_match(5.0)
+	m = r[0]
+	r[1].at(17).commands = [Sk.Cmd.CANCEL]
+	start_2hk(m, r[1], 16)
+	expect(m.player.grounded and m.player.phase != Sk.Phase.AIR, "TRC in the split = on the ground")
+	# A hit during the hop is an air hit: she falls and lands.
+	r = new_match(5.0)
+	m = r[0]
+	start_2hk(m, r[1], 42)
+	var res := CombatFormula.resolve(360, 100, 0, 0, false, false, 0, 1, .1, .001, GameData.system())
+	eq(res.outcome, Sk.Outcome.HIT, "the test hit hits")
+	m.player.v01_receive(res, m.dummy_fighter, m.player.hurtboxes[0])
+	eq(m.player.phase, Sk.Phase.AIR, "hit in the 2HK hop = air hit")
+	eq(FighterView.provisional_key(m.player), "jHit", "shows the air hit drawing")
+	for t in 60:
+		m.step()
+	expect(m.player.grounded and m.player.phase == Sk.Phase.IDLE, "recovers on the ground after the air hit")
 
 func test_5hk_length() -> void:
 	var r := new_match(4.0)

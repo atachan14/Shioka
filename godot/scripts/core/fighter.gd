@@ -46,6 +46,7 @@ var attack_connected := false
 var is_crouching := false
 var crouch_pose_progress := 0.0
 var current_move: GameData.MoveDef = null
+var _lift_done := 0.0  # meters the current move's hop has the root above the floor
 var _travel_done := 0.0  # meters the current move has moved the root forward so far
 var air_combat_active := false
 var air_candidate_name := ""
@@ -505,7 +506,7 @@ func tick() -> void:
 		if stun_remaining == 0.0:
 			_execute_buffered(true)
 	var floor_before := body.has_floor_support()
-	if phase != P.AIR and not floor_before:
+	if phase != P.AIR and not floor_before and not is_hopping():
 		_enter_air(false)
 	if not was_stunned and grounded and (phase == P.IDLE or phase == P.MOVE or phase == P.CROUCH):
 		if opponent != null and absf(opponent.position().x - position().x) > 0.08:
@@ -538,6 +539,11 @@ func tick() -> void:
 		_enter_air(true)
 	# All unsupported motion uses the same gravity, including walking off an edge.
 	vertical_speed = Sk.f(vertical_speed + Sk.f(def.gravity * dt)) if phase == P.AIR else -2.0
+	var lift := move_lift()
+	var hop := lift > 0.0 or _lift_done > 0.0 and is_hopping()
+	if hop:
+		vertical_speed = Sk.f((lift - _lift_done) / dt)  # kept as the starting speed if the hop is cancelled or hit
+		_lift_done = lift
 	_prepare_air_dash()
 	var motion_start_x := position().x
 	body.move(Vector2(horizontal_speed, vertical_speed) * dt)
@@ -559,7 +565,7 @@ func tick() -> void:
 	body.teleport(p)
 	if phase == P.MOVE:
 		locomotion_distance += absf(p.x - motion_start_x)
-	var floor_after := body.has_floor_support() and vertical_speed <= 0.0
+	var floor_after := (body.has_floor_support() and vertical_speed <= 0.0) if not hop else lift <= 0.0
 	if phase == P.AIR and floor_after:
 		_land_air_dash()
 		# Resolve the landing side before recovery can consume a buffered jump.
@@ -579,6 +585,8 @@ func tick() -> void:
 			air_combat_active = false
 			current_move = null
 			input_buffer.clear_pending()
+	elif hop:
+		grounded = floor_after
 	elif phase != P.AIR and not floor_after:
 		_enter_air(false)
 	elif phase != P.AIR:
@@ -694,7 +702,7 @@ func _can_accept(command: int) -> bool:
 	if command == C.THROW:
 		return _can_start_throw()
 	if phase == P.ATTACK:
-		if command == C.JUMP or current_move == null:
+		if command == C.JUMP or current_move == null or is_hopping():
 			return false
 		if not (attack_connected or (current_move.command == C.LIGHT and timer >= Sk.f(attack_startup() + attack_active()))):
 			return false
@@ -781,6 +789,7 @@ func _execute_buffered(ends_lock: bool = false) -> void:
 	phase = P.ATTACK
 	timer = 0.0
 	_travel_done = 0.0
+	_lift_done = 0.0
 	attack_connected = false
 	input_buffer.confirm_selected(true)
 
@@ -1028,7 +1037,11 @@ func _v01_tick_block() -> bool:
 	update_hurtboxes()
 	return true
 
-## How high the current move's hop raises the drawing and the hurtboxes (meters); the root stays grounded.
+## In the air in the middle of a ground move (MoveDef.lift). Hits, throws and TRC treat her as airborne.
+func is_hopping() -> bool:
+	return phase == P.ATTACK and not grounded
+
+## How high the current move's hop has the root now (meters).
 func move_lift() -> float:
 	return current_move.lift_at(Sk.f(timer * 60.0)) if phase == P.ATTACK and current_move != null else 0.0
 
@@ -1079,6 +1092,8 @@ func v01_receive(result: CombatFormula.Result, attacker: Fighter, part: Dictiona
 		air_combat_active = false
 		current_move = null
 		input_buffer.clear_pending()
+		if is_hopping():
+			_set_crouching(false)
 		phase = P.HITSTUN if grounded else P.AIR
 		timer = 0.0
 		hit_count += 1
@@ -1162,7 +1177,7 @@ func _resolve_attack(level: float, incoming_damage: float, source_level: float, 
 # ---------------------------------------------------------------- throw
 func refresh_throw_volumes() -> void:
 	var th: Dictionary = data.raw.throw_hurtbox
-	throw_hurtbox.offset = Sk.from_legacy(th.center) + Vector2(0, move_lift())
+	throw_hurtbox.offset = Sk.from_legacy(th.center)
 	throw_hurtbox.size = Sk.half_size(th.size)
 	throw_hurtbox.enabled = not throw_invulnerable
 	var t := throw_settings()
@@ -1364,7 +1379,6 @@ func _motion_hurt_geometry(id: int) -> Array:
 
 func update_hurtboxes() -> void:
 	var down := is_down() and grounded
-	var lift := move_lift()
 	for hb in hurtboxes:
 		var r: Dictionary = hb.region
 		var geometry: Array = [] if down else _motion_hurt_geometry(hb.id)
@@ -1383,7 +1397,6 @@ func update_hurtboxes() -> void:
 			var part_height := h if whole else (h - split if upper else split)
 			hb.offset = Vector2(0, bottom + (split if (not whole and upper) else 0.0) + part_height * 0.5)
 			hb.size = Vector2(1.2 if down else body.radius * 2.0, part_height)
-		hb.offset.y += lift
 		hb.enabled = not is_down()
 
 ## SelectHurtboxContacts for the v0.1 path: the opponent's enabled hurtbox overlapping the
